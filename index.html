@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>学楽塾プレインズ 英語・数学「現在地＆遡り」総合診断ポータル v5.2</title>
+  <title>学楽塾プレインズ 英語・数学「現在地＆遡り」総合診断ポータル v5.3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,8 +27,8 @@
     .svg-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
   </style>
   <!-- 外部問題データファイル（同じフォルダに置くだけで自動読み込み） -->
-  <script src="english_questions.js"></script>
-  <script src="math_questions.js"></script>
+  <script src="english_questions.js?v=20261229_v53"></script>
+  <script src="math_questions.js?v=20261229_v53"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
@@ -39,9 +39,9 @@
       <div>
         <div class="flex items-center gap-2 flex-wrap">
           <h1 id="headerTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-tight">英語・数学「現在地＆遡り」総合診断ポータル</h1>
-          <span id="headerVerBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">v5.2 統合版</span>
+          <span id="headerVerBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">v5.3 統合版</span>
         </div>
-        <p class="text-[11px] text-slate-500 font-medium">学楽塾プレインズ ｜ 問題データ外出し（english_questions.js / math_questions.js）</p>
+        <p id="headerDataVersion" class="text-[11px] text-slate-500 font-medium">学楽塾プレインズ ｜ データ更新日を確認中…</p>
       </div>
     </div>
     <div class="flex items-center gap-2 flex-wrap justify-end">
@@ -494,6 +494,12 @@
       } catch (e) {}
       setAskReasonMode(askReasonMode, true);
       switchSubject(currentSubj);
+      const vEl = document.getElementById('headerDataVersion');
+      if (vEl) {
+        const ev = window.PLAINS_ENG_VERSION || '未検出';
+        const mv = window.PLAINS_MATH_VERSION || '未検出';
+        vEl.textContent = `学楽塾プレインズ ｜ 英語: ${ev} ／ 数学: ${mv}`;
+      }
       updateHistoryBadge();
     }
 
