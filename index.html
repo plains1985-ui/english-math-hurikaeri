@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>学楽塾プレインズ 数学「現在地＆遡り」総合診断 v3.0（全36単元マップ準拠・根拠チェック）</title>
+  <title>学楽塾プレインズ 英語・数学「現在地＆遡り」総合診断ポータル v5.2</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,69 +26,85 @@
     details[open] summary .chev { transform: rotate(180deg); }
     .svg-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
   </style>
+  <!-- 外部問題データファイル（同じフォルダに置くだけで自動読み込み） -->
+  <script src="english_questions.js"></script>
+  <script src="math_questions.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- ヘッダー -->
   <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xs">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-xs shrink-0">M</div>
+      <div id="headerIcon" class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-xs shrink-0 transition-colors">E</div>
       <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">数学「現在地＆遡り」総合診断</h1>
-          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">v3.0</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 id="headerTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-tight">英語・数学「現在地＆遡り」総合診断ポータル</h1>
+          <span id="headerVerBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">v5.2 統合版</span>
         </div>
-        <p class="text-[11px] text-slate-500 font-medium">学楽塾プレインズ ｜ 学習範囲マップ準拠（全36単元の箱・根拠チェック・SVG図形）</p>
+        <p class="text-[11px] text-slate-500 font-medium">学楽塾プレインズ ｜ 問題データ外出し（english_questions.js / math_questions.js）</p>
       </div>
     </div>
     <div class="flex items-center gap-2 flex-wrap justify-end">
-      <button onclick="openImportModal()" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-2 rounded-lg transition">
+      <button onclick="openImportModal()" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 rounded-lg transition">
         <span>📥 結果コード読込</span>
       </button>
-      <button onclick="openFoundationModal()" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 rounded-lg transition">
-        <span>📘 全36単元マップ</span>
+      <button onclick="openFoundationModal()" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-2 rounded-lg transition">
+        <span id="mapBtnLabel">📘 単元マップ</span>
       </button>
       <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition">
         <span>履歴</span>
-        <span id="historyCountBadge" class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+        <span id="historyCountBadge" class="bg-slate-700 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
       </button>
     </div>
   </header>
 
   <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6">
 
+    <!-- データ未読み込み警告 -->
+    <div id="missingDataAlert" class="hidden mb-4 bg-amber-50 border-2 border-amber-400 text-amber-950 rounded-2xl p-4 text-xs sm:text-sm font-bold leading-relaxed"></div>
+
     <!-- ① スタート画面 -->
     <section id="viewStart" class="fade-in space-y-5">
+
+      <!-- 教科切替タブ -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-2 shadow-xs grid grid-cols-2 gap-2">
+        <button type="button" id="subjTabEng" onclick="switchSubject('eng')" class="py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-emerald-600 text-white shadow-xs">
+          <span>🔤 英語を診断する</span>
+          <span id="engDataPill" class="text-[10px] px-2 py-0.5 rounded-full bg-white/20 text-white">読込済</span>
+        </button>
+        <button type="button" id="subjTabMath" onclick="switchSubject('math')" class="py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
+          <span>📐 数学を診断する</span>
+          <span id="mathDataPill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">読込済</span>
+        </button>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xs space-y-5">
         <div class="space-y-1.5">
-          <span class="inline-block text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">学習範囲マップ完全準拠</span>
+          <span id="subjectSubtitleBadge" class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">英語診断モード</span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">目的に合わせて診断モードを選ぼう</h2>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            <strong>⚡スピード診断</strong>は学期カードで上限範囲を指定、<strong>🔍じっくり診断</strong>は学習範囲マップ準拠の<strong>全36単元の独立した箱（小学算数6＋中学数学30）</strong>からピンポイントで選べます。<br>
-            テスト中はヒント防止のため<strong>単元名を非表示</strong>にし、回答後に<strong>「なぜその答えを選んだか（根拠チェック）」</strong>で勘と理解を区別します。
-          </p>
+          <p id="subjectDescText" class="text-sm text-slate-600 leading-relaxed"></p>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">お名前（ニックネーム可）</label>
-          <input type="text" id="studentNameInput" placeholder="例：山田 太郎" class="w-full sm:w-80 text-sm px-3.5 py-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">お名前（ニックネーム可・英数共通）</label>
+          <input type="text" id="studentNameInput" placeholder="例：山田 太郎" class="w-full sm:w-80 text-sm px-3.5 py-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
 
         <!-- モード切替 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <button type="button" id="modeBtnSpeed" onclick="selectMode('speed')" class="text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 ring-2 ring-indigo-100 transition">
+          <button type="button" id="modeBtnSpeed" onclick="selectMode('speed')" class="text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 ring-2 ring-emerald-100 transition">
             <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-sm font-extrabold text-indigo-950">⚡ スピード診断</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">体験・初回向け</span>
+              <span class="text-sm font-extrabold text-slate-900">⚡ スピード診断</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-white">体験・初回向け</span>
             </div>
-            <p class="text-xs text-indigo-900/80 leading-relaxed">小学算数〜中3・3学期のカードで上限範囲を指定し、各単元の代表問題をランダム順で出題します。</p>
+            <p class="text-xs text-slate-700 leading-relaxed">土台〜中3・3学期のカードで上限範囲を指定し、各単元の代表問題をランダム順で出題します。</p>
           </button>
-          <button type="button" id="modeBtnDeep" onclick="selectMode('deep')" class="text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-300 transition">
+          <button type="button" id="modeBtnDeep" onclick="selectMode('deep')" class="text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-indigo-300 transition">
             <div class="flex items-center justify-between gap-2 mb-1">
               <span class="text-sm font-extrabold text-slate-900">🔍 じっくり診断</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">全36単元の箱から選択</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">単元の箱から選択</span>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed"><strong>「単元の箱（全36箱）から選ぶ」</strong>または<strong>「学期から選ぶ」</strong>でピンポイント確認できます。</p>
+            <p class="text-xs text-slate-600 leading-relaxed"><strong>「単元の箱から選ぶ」</strong>または<strong>「学期から選ぶ」</strong>でピンポイント出題。正答率やミスだけ復習も対応！</p>
           </button>
         </div>
 
@@ -96,31 +112,55 @@
         <div id="panelSpeedConfig" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <label class="block text-xs font-bold text-slate-700">どこまで診断するか選ぼう（ポチッと選択）</label>
-            <span id="speedSelectedSummary" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full"></span>
+            <span id="speedSelectedSummary" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
           </div>
           <div id="speedTermCards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
         </div>
 
         <!-- じっくり診断設定 -->
-        <div id="panelDeepConfig" class="hidden bg-emerald-50/50 border border-emerald-200 rounded-2xl p-4 space-y-4">
+        <div id="panelDeepConfig" class="hidden bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 space-y-4">
           <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="deepAxisUnit" onclick="selectDeepAxis('unit')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition">📚 単元の箱から選ぶ（全36箱）</button>
-            <button type="button" id="deepAxisTerm" onclick="selectDeepAxis('term')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">📅 学期から選ぶ</button>
+            <button type="button" id="deepAxisUnit" onclick="selectDeepAxis('unit')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white transition">📚 単元の箱から選ぶ</button>
+            <button type="button" id="deepAxisTerm" onclick="selectDeepAxis('term')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">📅 学期から選ぶ</button>
           </div>
 
           <div id="deepUnitPicker" class="space-y-2.5">
-            <label class="block text-xs font-bold text-emerald-950">チェックしたい単元の箱をポチッと選ぼう（学習範囲マップ準拠）</label>
+            <label class="block text-xs font-bold text-indigo-950">チェックしたい単元の箱をポチッと選ぼう（実施済み単元は正答率＆ミスだけ復習ボタンが出ます）</label>
             <div id="deepUnitCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
           </div>
 
           <div id="deepTermPicker" class="hidden space-y-2.5">
-            <label class="block text-xs font-bold text-emerald-950">チェックしたい学期をポチッと選ぼう</label>
+            <label class="block text-xs font-bold text-indigo-950">チェックしたい学期をポチッと選ぼう</label>
             <div id="deepTermCards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
-            <div id="deepTermUnitsPreview" class="text-[11px] font-semibold text-emerald-800 bg-white/90 border border-emerald-200 rounded-lg px-3 py-2"></div>
+            <div id="deepTermUnitsPreview" class="text-[11px] font-semibold text-indigo-800 bg-white/90 border border-indigo-200 rounded-lg px-3 py-2"></div>
           </div>
         </div>
 
-        <button onclick="startQuiz()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base rounded-xl shadow-sm transition active:scale-[0.99]">
+        <!-- 解答テンポ（理由チェックON/OFF）切替 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <label class="block text-xs font-bold text-slate-700">⏱️ 解答スタイル（選んだ理由の質問）</label>
+            <span class="text-[11px] font-semibold text-slate-500">※テスト中も右上からいつでも切り替えられます</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="reasonModeOffBtn" onclick="setAskReasonMode(false)" class="text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 ring-2 ring-emerald-100 transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-emerald-950">🚀 サクサク解答（理由なし）</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">おすすめ・復習用</span>
+              </div>
+              <p class="text-[11px] text-emerald-900/80 mt-1">答えを選ぶとすぐ次の問題へ進みます。再確認やテンポ重視のときに最適です。</p>
+            </button>
+            <button type="button" id="reasonModeOnBtn" onclick="setAskReasonMode(true)" class="text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900">🧠 根拠もチェック（理由を聞く）</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">あやしい単元の診断用</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-1">解答後に「なぜそれを選んだか」を聞き、勘で当たった問題（△要確認）をあぶり出します。</p>
+            </button>
+          </div>
+        </div>
+
+        <button id="startQuizBtn" onclick="startQuiz()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl shadow-sm transition active:scale-[0.99]">
           診断テストをスタートする →
         </button>
       </div>
@@ -131,22 +171,45 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
         <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600">
           <div class="flex items-center gap-2 flex-wrap">
+            <span id="quizSubjBadge" class="px-2.5 py-0.5 rounded-full text-white font-extrabold"></span>
             <span id="quizModeBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700"></span>
-            <span id="quizProgressText" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">1 / 1 問目</span>
+            <span id="quizDomainBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+            <span id="quizProgressText">1 / 1 問目</span>
           </div>
-          <button onclick="abortQuiz()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
-            <span>✕ 途中でやめる</span>
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="inQuizReasonToggle" onclick="setAskReasonMode(!askReasonMode)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition" title="クリックで理由質問のON/OFFを切替">
+              <span>🚀 サクサク中</span>
+            </button>
+            <button onclick="abortQuiz()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+              <span>✕ やめる</span>
+            </button>
+          </div>
         </div>
         <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-          <div id="quizProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 4%"></div>
+          <div id="quizProgressBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 4%"></div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-sm space-y-5">
-        <h3 id="qPrompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed pt-1"></h3>
-        <div id="qFigure" class="hidden svg-box bg-slate-50 border border-slate-200 rounded-xl p-3"></div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="space-y-3">
+          <div id="qPassageBox" class="hidden bg-slate-50 border-l-4 border-emerald-600 border border-slate-200 rounded-xl p-4 text-sm sm:text-base font-medium text-slate-900 leading-relaxed"></div>
+          <h3 id="qPrompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></h3>
+          <div id="qFigure" class="hidden svg-box bg-slate-50 border border-slate-200 rounded-xl p-3"></div>
+        </div>
+
         <div id="qOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- 英語の語順並べ替えエリア -->
+        <div id="qReorderArea" class="hidden space-y-3">
+          <div class="text-xs font-bold text-indigo-700">👇 下の単語をタップして正しい語順に並べよう（上の単語をタップで取り消し）</div>
+          <div class="text-[11px] font-semibold text-slate-500">※ヒントにならないよう、文頭に来る単語もすべて小文字で表示しています（固有名詞・I は除く）。</div>
+          <div id="reorderAssembled" class="min-h-[58px] bg-indigo-50/50 border-2 border-indigo-400 rounded-xl p-3 flex flex-wrap items-center gap-2"></div>
+          <div id="reorderBank" class="flex flex-wrap gap-2 pt-1"></div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button onclick="clearReorder()" class="px-3.5 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">クリア</button>
+            <button onclick="submitReorder()" class="px-5 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition active:scale-[0.99]">決定して次へ →</button>
+          </div>
+        </div>
 
         <!-- ステップ②：なぜその答えを選んだか（根拠チェック） -->
         <div id="reasonStepPanel" class="hidden bg-indigo-50/80 border-2 border-indigo-300 rounded-2xl p-4 space-y-3">
@@ -163,16 +226,11 @@
         <div class="pt-3 border-t border-slate-100 space-y-3">
           <div class="flex items-center justify-between gap-3">
             <button id="prevBtn" onclick="prevQuestion()" class="px-4 py-3 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition disabled:opacity-40 shrink-0">← 前の問題</button>
-            <button onclick="toggleDontKnowPanel()" class="flex-1 py-3 px-4 text-sm font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-xl transition shadow-xs active:scale-[0.99]">わからない（理由を選んで次へ） ▼</button>
+            <button onclick="toggleDontKnowPanel()" class="flex-1 py-3 px-4 text-sm font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-xl transition shadow-xs active:scale-[0.99]">わからない（勘で選ばず、理由を選んで次へ） ▼</button>
           </div>
           <div id="dontKnowPanel" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
             <div class="text-[11px] font-bold text-amber-900">どうわからなかったか、いちばん近いものを選んでね：</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button onclick="markDontKnowWithReason('問題文の意味がわからない')" class="text-left px-3 py-2 text-xs font-bold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition">📖 問題文の意味がわからない</button>
-              <button onclick="markDontKnowWithReason('解き方・手順がわからない')" class="text-left px-3 py-2 text-xs font-bold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition">🤔 解き方・手順がわからない</button>
-              <button onclick="markDontKnowWithReason('計算した答えが選択肢にない')" class="text-left px-3 py-2 text-xs font-bold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition">🧮 答えを出したが選択肢にない</button>
-              <button onclick="markDontKnowWithReason('まだ習っていない／完全に忘れた')" class="text-left px-3 py-2 text-xs font-bold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition">💭 習っていない／完全に忘れた</button>
-            </div>
+            <div id="dontKnowButtonsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
         </div>
       </div>
@@ -183,33 +241,39 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span id="resultModePill" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">診断完了</span>
-            <h2 id="resultTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">数学診断レポート</h2>
+            <span id="resultModePill" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">診断完了</span>
+            <h2 id="resultTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">診断レポート</h2>
             <p id="resultSub" class="text-xs text-slate-500 mt-0.5"></p>
           </div>
           <div class="text-left sm:text-right bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 shrink-0">
             <div class="text-[11px] font-bold text-slate-500">正答数</div>
-            <div id="resultScore" class="text-2xl font-extrabold text-indigo-700">0 / 0</div>
+            <div id="resultScore" class="text-2xl font-extrabold text-emerald-700">0 / 0</div>
           </div>
         </div>
         <div id="upstreamAlert" class="rounded-2xl p-4 sm:p-5 border-2"></div>
         <div class="flex flex-wrap gap-2 pt-1">
           <button onclick="copyShareCode()" class="flex-1 min-w-[220px] inline-flex items-center justify-center gap-1.5 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-sm transition active:scale-[0.99]">📤 診断結果を先生に送る（コピー）</button>
+          <button id="retryWrongBtn" onclick="retryWrongFromReport()" class="hidden inline-flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-2.5 px-3.5 rounded-xl shadow-xs transition active:scale-[0.99]">🔁 間違えた問題だけやり直す</button>
           <button onclick="copyCrmReport()" class="inline-flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold text-xs py-2.5 px-3.5 rounded-xl transition">📋 テキストでコピー（講師用）</button>
-          <button onclick="restartToStart()" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3.5 rounded-xl transition">最初からやり直す</button>
+          <button onclick="restartToStart()" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3.5 rounded-xl transition">トップに戻る</button>
         </div>
       </div>
 
+      <div id="domainChartSection" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">📊 分野別バランス</h3>
+        <div id="domainBarChart" class="grid grid-cols-1 sm:grid-cols-4 gap-3"></div>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-        <h3 class="text-sm font-bold text-slate-900">📈 学年／単元別 習熟グラフ</h3>
+        <h3 id="groupChartTitle" class="text-sm font-bold text-slate-900">📈 習熟グラフ</h3>
         <div id="groupBarChart" class="space-y-2.5 pt-1"></div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h3 class="text-sm font-bold text-slate-900">単元ごとの「指導ポイント」＆「合格基準（学習範囲マップ）」</h3>
+          <h3 class="text-sm font-bold text-slate-900">単元ごとの「指導ポイント」＆「合格基準チェック」</h3>
           <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg cursor-pointer select-none transition">
-            <input type="checkbox" id="hideCorrectCheckbox" checked onchange="renderDetailBreakdown()" class="w-4 h-4 accent-indigo-600 rounded">
+            <input type="checkbox" id="hideCorrectCheckbox" checked onchange="renderDetailBreakdown()" class="w-4 h-4 accent-emerald-600 rounded">
             <span>正解（根拠あり）は省く</span>
           </label>
         </div>
@@ -221,39 +285,56 @@
   <!-- モーダル群 -->
   <div id="foundationModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 bg-emerald-600 text-white flex items-center justify-between shrink-0">
-        <h3 class="font-bold text-sm sm:text-base">📘 数学 全36単元マップ一覧（小学算数6＋中学数学30）</h3>
-        <button onclick="document.getElementById('foundationModal').classList.add('hidden')" class="text-white/80 hover:text-white text-lg">✕</button>
+      <div class="px-5 py-3.5 bg-indigo-600 text-white flex items-center justify-between gap-2 shrink-0">
+        <h3 id="foundationModalTitle" class="font-bold text-sm sm:text-base">📘 単元マップ一覧</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyAllUnitsAnalyticsCode()" class="text-[11px] font-bold bg-white text-indigo-700 hover:bg-indigo-50 px-2.5 py-1 rounded-lg shadow-xs transition">📊 全単元分析コードをコピー</button>
+          <button onclick="document.getElementById('foundationModal').classList.add('hidden')" class="text-white/80 hover:text-white text-lg ml-1">✕</button>
+        </div>
       </div>
       <div id="foundationList" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
     </div>
   </div>
 
   <div id="historyModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 bg-indigo-600 text-white flex items-center justify-between shrink-0">
-        <h3 class="font-bold text-sm sm:text-base">数学診断履歴</h3>
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <h3 class="font-bold text-sm sm:text-base">診断履歴（英語・数学）</h3>
+          <div class="flex gap-1 ml-2">
+            <button type="button" id="histFilterAll" onclick="setHistoryFilter('all')" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-slate-900">すべて</button>
+            <button type="button" id="histFilterEng" onclick="setHistoryFilter('eng')" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white">英語</button>
+            <button type="button" id="histFilterMath" onclick="setHistoryFilter('math')" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white">数学</button>
+          </div>
+        </div>
         <button onclick="document.getElementById('historyModal').classList.add('hidden')" class="text-white/80 hover:text-white text-lg">✕</button>
       </div>
       <div id="historyList" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
-      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
-        <button onclick="clearHistory()" class="text-xs font-bold text-rose-600 hover:underline">履歴をすべて消去</button>
-        <button onclick="document.getElementById('historyModal').classList.add('hidden')" class="px-4 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg text-slate-700">閉じる</button>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="copySelectedHistoryJson()" id="btnCopySelectedHist" class="px-3 py-1.5 text-xs font-bold bg-[#06C755] hover:bg-[#05b34c] text-white rounded-lg shadow-xs transition disabled:opacity-40" disabled>📤 選択した履歴をコピー (0/5)</button>
+          <button onclick="downloadSelectedHistoryJson()" id="btnDownloadSelectedHist" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-xs transition disabled:opacity-40" disabled>💾 JSON保存</button>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+          <button onclick="clearHistory()" class="text-xs font-bold text-rose-600 hover:underline">全消去</button>
+          <button onclick="document.getElementById('historyModal').classList.add('hidden')" class="px-4 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg text-slate-700">閉じる</button>
+        </div>
       </div>
     </div>
   </div>
 
   <div id="importModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
-      <div class="px-5 py-3.5 bg-indigo-600 text-white flex items-center justify-between">
-        <h3 class="font-bold text-sm sm:text-base">📥 生徒の結果コードを読み込んで再現</h3>
+      <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">📥 生徒の結果コードを読み込んで再現（英・数自動判別）</h3>
         <button onclick="document.getElementById('importModal').classList.add('hidden')" class="text-white/80 hover:text-white text-lg">✕</button>
       </div>
       <div class="p-5 space-y-3">
-        <textarea id="importCodeInput" rows="6" placeholder="ここに PLAINS_MATH_DIAG:{...} を貼り付けてください..." class="w-full text-xs font-mono px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50"></textarea>
+        <p class="text-xs text-slate-500"><code>PLAINS_ENG_DIAG:...</code> / <code>PLAINS_MATH_DIAG:...</code> / 複数まとめコード（<code>_BATCH:</code>）に対応しています。</p>
+        <textarea id="importCodeInput" rows="6" placeholder="ここに結果コードを貼り付けてください..." class="w-full text-xs font-mono px-3 py-2.5 border border-slate-300 rounded-xl bg-slate-50"></textarea>
         <div class="flex justify-end gap-2">
           <button onclick="document.getElementById('importModal').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg">キャンセル</button>
-          <button onclick="importDiagCode()" class="px-5 py-2 text-xs font-bold text-white bg-indigo-600 rounded-lg">読み込んで結果を見る</button>
+          <button onclick="importDiagCode()" class="px-5 py-2 text-xs font-bold text-white bg-emerald-600 rounded-lg">読み込んで結果を見る</button>
         </div>
       </div>
     </div>
@@ -262,103 +343,87 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    const STORAGE_KEY_HISTORY = 'plains_math_diag_history_v3';
-    const GRADE_LABELS = { 'base': '小学算数・土台', 'g1': '中1', 'g2': '中2', 'g3': '中3・入試' };
+    const STORAGE_KEY_PORTAL = 'plains_unified_diag_history_v5';
+    const LEGACY_ENG_KEY = 'plains_eng_diag_history_v3';
+    const LEGACY_MATH_KEY = 'plains_math_diag_history_v3';
+    const MAX_EXPORT_HISTORY = 5;
+
+    const SUBJECT_CONFIG = {
+      eng: {
+        key: 'eng',
+        name: '英語',
+        icon: 'E',
+        prefix: 'PLAINS_ENG_DIAG',
+        accent: 'emerald',
+        gradeLabels: { 'base': '超基礎・土台', 'g1': '中1', 'g2': '中2', 'g3': '中3・入試' },
+        domainLabels: { 'vocab': '単語・語彙', 'grammar': '英文法', 'reading': '読解・思考' },
+        desc: '<strong>⚡スピード診断</strong>は学期カードで範囲指定、<strong>🔍じっくり診断</strong>は英文法確認マップ準拠の単元の箱から選べます。問題は <code>english_questions.js</code> から読み込まれます。',
+        reasons: [
+          { id: 'time',    label: '🕒 時間の目印（yesterday / tomorrow 等）で判断', isGuess: false },
+          { id: 'subject', label: '👤 主語（I / you / he / 複数 等）で判断',         isGuess: false },
+          { id: 'link',    label: '🔗 直前・直後の単語や品詞のつながりで判断',       isGuess: false },
+          { id: 'order',   label: '📐 語順・文の型（疑問文・SVO 等）で判断',         isGuess: false },
+          { id: 'meaning', label: '📖 単語・熟語の意味から判断',                     isGuess: false },
+          { id: 'guess',   label: '🎲 なんとなく・消去法・勘で選んだ',               isGuess: true }
+        ],
+        dontKnows: [
+          '📖 単語の意味がわからない',
+          '🧩 文法のルール・語順がわからない',
+          '🤔 英文全体・設問の意味がとれない',
+          '💭 まだ習っていない／完全に忘れた'
+        ]
+      },
+      math: {
+        key: 'math',
+        name: '数学',
+        icon: 'M',
+        prefix: 'PLAINS_MATH_DIAG',
+        accent: 'indigo',
+        gradeLabels: { 'base': '小学算数・土台', 'g1': '中1', 'g2': '中2', 'g3': '中3・入試' },
+        domainLabels: { 'calc': '数と式・計算', 'func': '関数・数量', 'geom': '図形', 'data': '確率・データ' },
+        desc: '<strong>⚡スピード診断</strong>は小学算数〜中3・3学期のカードで上限指定、<strong>🔍じっくり診断</strong>は学習範囲マップ準拠の全36単元の箱から選べます。問題は <code>math_questions.js</code> から読み込まれます。',
+        reasons: [
+          { id: 'formula', label: '📐 公式・ルールを思い出して計算した', isGuess: false },
+          { id: 'calc',    label: '🧮 途中式を書いて丁寧に計算した',   isGuess: false },
+          { id: 'fig',     label: '📊 図形やグラフの性質から判断した',   isGuess: false },
+          { id: 'meaning', label: '📖 問題文の意味・条件から考えた',     isGuess: false },
+          { id: 'guess',   label: '🎲 なんとなく・消去法・勘で選んだ',   isGuess: true }
+        ],
+        dontKnows: [
+          '📖 問題文の意味がわからない',
+          '🤔 解き方・手順がわからない',
+          '🧮 計算した答えが選択肢にない',
+          '💭 まだ習っていない／完全に忘れた'
+        ]
+      }
+    };
+
     const GRADE_ORDER = ['base', 'g1', 'g2', 'g3'];
-    const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+    const DB = {
+      eng:  { loaded: false, terms: [], units: [], questions: [], unitMap: {}, qMap: {} },
+      math: { loaded: false, terms: [], units: [], questions: [], unitMap: {}, qMap: {} }
+    };
 
-    // ====== SVG図形ヘルパー ======
-    const SVG_SECTOR = (r, deg) => `<svg viewBox="0 0 240 160" width="240" height="160"><path d="M 110 130 L 110 30 A 100 100 0 0 1 ${110 + Math.round(100*Math.sin(deg*Math.PI/180))} ${130 - Math.round(100*Math.cos(deg*Math.PI/180))} Z" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/><text x="62" y="84" font-size="13" font-weight="bold" fill="#1e293b">${r}cm</text><text x="122" y="106" font-size="13" font-weight="bold" fill="#dc2626">${deg}°</text></svg>`;
-    const SVG_EXT_ANGLE = (a, b) => `<svg viewBox="0 0 280 150" width="280" height="150"><line x1="20" y1="120" x2="260" y2="120" stroke="#334155" stroke-width="2.5"/><polygon points="45,120 150,30 185,120" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/><text x="72" y="112" font-size="13" font-weight="bold" fill="#1e293b">${a}°</text><text x="135" y="64" font-size="13" font-weight="bold" fill="#1e293b">${b}°</text><path d="M 205 120 A 20 20 0 0 0 179 102" fill="none" stroke="#dc2626" stroke-width="2.5"/><text x="208" y="108" font-size="14" font-weight="bold" fill="#dc2626">x</text></svg>`;
-    const SVG_PARALLELOGRAM = (a) => `<svg viewBox="0 0 260 140" width="260" height="140"><polygon points="65,30 225,30 190,115 30,115" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/><text x="52" y="24" font-size="13" font-weight="bold" fill="#0f172a">A</text><text x="20" y="122" font-size="13" font-weight="bold" fill="#0f172a">B</text><text x="194" y="122" font-size="13" font-weight="bold" fill="#0f172a">C</text><text x="230" y="34" font-size="13" font-weight="bold" fill="#0f172a">D</text><text x="68" y="54" font-size="13" font-weight="bold" fill="#1e293b">${a}°</text><text x="54" y="106" font-size="14" font-weight="bold" fill="#dc2626">∠B = ?</text></svg>`;
-    const SVG_INSCRIBED = (c) => `<svg viewBox="0 0 220 180" width="220" height="180"><circle cx="110" cy="90" r="70" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/><circle cx="110" cy="90" r="3" fill="#0f172a"/><text x="115" y="96" font-size="12" font-weight="bold" fill="#0f172a">O</text><line x1="60" y1="139" x2="110" y2="90" stroke="#4f46e5" stroke-width="2"/><line x1="160" y1="139" x2="110" y2="90" stroke="#4f46e5" stroke-width="2"/><line x1="60" y1="139" x2="110" y2="20" stroke="#059669" stroke-width="2"/><line x1="160" y1="139" x2="110" y2="20" stroke="#059669" stroke-width="2"/><text x="92" y="114" font-size="13" font-weight="bold" fill="#4f46e5">${c}°</text><text x="105" y="48" font-size="14" font-weight="bold" fill="#dc2626">x</text></svg>`;
-    const SVG_RIGHT_TRI = (a, b) => `<svg viewBox="0 0 240 160" width="240" height="160"><polygon points="45,130 195,130 45,30" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/><rect x="45" y="115" width="15" height="15" fill="none" stroke="#2563eb" stroke-width="2"/><text x="10" y="86" font-size="13" font-weight="bold" fill="#1e293b">${a}cm</text><text x="105" y="150" font-size="13" font-weight="bold" fill="#1e293b">${b}cm</text><text x="130" y="74" font-size="14" font-weight="bold" fill="#dc2626">x cm</text></svg>`;
-
-    const TERM_OPTIONS = [{"id": "0-0", "label": "小学算数（土台）"}, {"id": "1-1", "label": "中1・1学期"}, {"id": "1-2", "label": "中1・2学期"}, {"id": "1-3", "label": "中1・3学期"}, {"id": "2-1", "label": "中2・1学期"}, {"id": "2-2", "label": "中2・2学期"}, {"id": "2-3", "label": "中2・3学期"}, {"id": "3-1", "label": "中3・1学期"}, {"id": "3-2", "label": "中3・2学期"}, {"id": "3-3", "label": "中3・3学期"}];
-    const UNITS = [{"id": "P-M-01", "term": "0-0", "grade": "base", "name": "通分と約分・分数の加減", "exam_type": "必須", "explain": "分母をそろえる（通分）意味と、分母と分子を同じ数で割る（約分）操作を説明できる"}, {"id": "P-M-02", "term": "0-0", "grade": "base", "name": "逆数と分数のわり算", "exam_type": "必須", "explain": "かけると1になる数が逆数であり、÷の後ろを逆数にしてかけ算に変えられる"}, {"id": "P-M-03", "term": "0-0", "grade": "base", "name": "割合・百分率（％）", "exam_type": "必須", "explain": "もとの量を1（100％）と見て、〇％引き・〇％増しを小数や分数で表せる"}, {"id": "P-M-04", "term": "0-0", "grade": "base", "name": "単位の変換（時間・長さ・重さ）", "exam_type": "必須", "explain": "1時間＝60分の関係を使って分を時間に直せ、km/m/g/kgも変換できる"}, {"id": "P-M-05", "term": "0-0", "grade": "base", "name": "速さ・時間・道のり", "exam_type": "必須", "explain": "「時速〇km＝1時間で〇km進む」の意味から道のり・時間・速さを出せる"}, {"id": "P-M-06", "term": "0-0", "grade": "base", "name": "比と比例式の基礎", "exam_type": "必須", "explain": "比はたし算ではなく同じ倍率（かけ算・わり算）でそろえる関係と説明できる"}, {"id": "M-1-01", "term": "1-1", "grade": "g1", "name": "正負の数（概念・大小・加法減法）", "exam_type": "必須", "explain": "符号の意味を数直線で説明でき、かっこを外す計算のルールを言語化できる"}, {"id": "M-1-02", "term": "1-1", "grade": "g1", "name": "正負の数（乗法除法・四則混合・累乗）", "exam_type": "必須", "explain": "累乗の指数がどこにかかるか（-3^2と(-3)^2の違い）を区別し、計算順序を守れる"}, {"id": "M-1-03", "term": "1-1", "grade": "g1", "name": "文字と式（数量の表し方・代入）", "exam_type": "必須", "explain": "割合や速さ・時間・道のりの関係を、具体的な数字に置き換えてから文字式に翻訳できる"}, {"id": "M-1-04", "term": "1-1", "grade": "g1", "name": "文字と式（1次式の計算・等式と不等式）", "exam_type": "必須", "explain": "計算（通分する）と方程式（分母を払う）を混同せず、数量の大小関係を等号・不等号で表せる"}, {"id": "M-1-05", "term": "1-2", "grade": "g1", "name": "一次方程式（計算・比例式）", "exam_type": "必須", "explain": "移項すると符号が変わる理由を等式の性質で説明でき、分数・小数を含む式を正確に解ける"}, {"id": "M-1-06", "term": "1-2", "grade": "g1", "name": "一次方程式（文章題・利用）", "exam_type": "必須", "explain": "問題文から何と何が等しいか（イコールの関係）を日本語で抜き出し、xを定義して立式できる"}, {"id": "M-1-07", "term": "1-2", "grade": "g1", "name": "比例と反比例（式・表・グラフ）", "exam_type": "必須", "explain": "yはxに比例/反比例するを見た瞬間に基本式を書き出し、座標から比例定数を求められる"}, {"id": "M-1-08", "term": "1-3", "grade": "g1", "name": "平面図形（移動・基本の作図・おうぎ形）", "exam_type": "必須", "explain": "垂直二等分線・角の二等分線の意味を理解して作図でき、おうぎ形の弧・面積を公式で出せる"}, {"id": "M-1-09", "term": "1-3", "grade": "g1", "name": "空間図形（位置関係・立体の体積と表面積）", "exam_type": "必須", "explain": "ねじれの位置を論理的に消去法で探せ、展開図を頭の中で組み立てて側面積・表面積を計算できる"}, {"id": "M-1-10", "term": "1-3", "grade": "g1", "name": "データの活用（度数分布・相対度数・累積度数）", "exam_type": "必須", "explain": "相対度数＝その階級の度数÷合計の意味を理解し、総数が異なる2つの集団を比較できる"}, {"id": "M-2-01", "term": "2-1", "grade": "g2", "name": "式の計算（単項式・多項式・等式変形）", "exam_type": "必須", "explain": "分数のひき算の分子の符号ミスを防ぎ、目的に応じてy=やh=の形へ等式変形できる"}, {"id": "M-2-02", "term": "2-1", "grade": "g2", "name": "文字式の利用（偶数奇数の説明・図形）", "exam_type": "応用", "explain": "連続する3つの整数などを文字で設定し、結論の形に変形して説明できる"}, {"id": "M-2-03", "term": "2-1", "grade": "g2", "name": "連立方程式（加減法・代入法・文章題）", "exam_type": "必須", "explain": "文章中の2つの等しい関係を見つけ、割合や速さを2元1次方程式に翻訳できる"}, {"id": "M-2-04", "term": "2-2", "grade": "g2", "name": "一次関数（式・グラフ・変域）", "exam_type": "必須", "explain": "変化の割合＝傾きであることを理解し、グラフの図形と変域を正確に処理できる"}, {"id": "M-2-05", "term": "2-2", "grade": "g2", "name": "一次関数（交点・動点・ダイヤグラム利用）", "exam_type": "応用", "explain": "グラフの交点＝連立方程式の解と結びつけ、動点や速さのグラフから2点の座標を読み取って式を出せる"}, {"id": "M-2-06", "term": "2-2", "grade": "g2", "name": "平行線と角・多角形の角", "exam_type": "必須", "explain": "錯角・同位角・三角形の外角の性質を使い、補助線を引いて複雑な角度を求められる"}, {"id": "M-2-07", "term": "2-2", "grade": "g2", "name": "合同と証明（三角形の合同条件）", "exam_type": "必須", "explain": "仮定と結論を区別し、図に等しい辺・角の印を書き込んでから合同条件を選択・記述できる"}, {"id": "M-2-08", "term": "2-3", "grade": "g2", "name": "三角形と四角形（二等辺・直角三角形・平行四辺形）", "exam_type": "応用", "explain": "定義と定理を区別し、直角三角形の合同や平行四辺形の性質を使った証明が書ける"}, {"id": "M-2-09", "term": "2-3", "grade": "g2", "name": "確率と箱ひげ図（四分位範囲）", "exam_type": "必須", "explain": "樹形図・表を漏れなく書き出せ、箱ひげ図から最小値・四分位数・中央値・データの散らばりを読み取れる"}, {"id": "M-3-01", "term": "3-1", "grade": "g3", "name": "多項式の展開と因数分解", "exam_type": "必須", "explain": "乗法公式の4パターンを使い分け、共通因数のくくり出しを最優先して因数分解できる"}, {"id": "M-3-02", "term": "3-1", "grade": "g3", "name": "式の計算の利用（整数・図形の証明・工夫）", "exam_type": "応用", "explain": "道の面積の証明や、展開・因数分解を利用した数値計算の工夫を自力で再現できる"}, {"id": "M-3-03", "term": "3-1", "grade": "g3", "name": "平方根（性質・大小・計算・有理化）", "exam_type": "必須", "explain": "平方根の定義を理解し、a√bの変形・有理化・乗法公式を使った計算ができる"}, {"id": "M-3-04", "term": "3-2", "grade": "g3", "name": "二次方程式（解法・解の公式・文章題）", "exam_type": "必須", "explain": "因数分解→平方根→解の公式の優先順位で解法を選び、文章題の解の吟味ができる"}, {"id": "M-3-05", "term": "3-2", "grade": "g3", "name": "関数y=ax^2（式・グラフ・変化の割合・変域）", "exam_type": "必須", "explain": "0をまたぐ変域の最大・最小値をグラフで判断でき、変化の割合の公式の意味と使い方を理解している"}, {"id": "M-3-06", "term": "3-2", "grade": "g3", "name": "関数と図形の融合・放物線と直線", "exam_type": "選択", "explain": "座標を文字(t, at^2)で置き、三角形の面積二等分や等積変形を方程式に落とし込める"}, {"id": "M-3-07", "term": "3-2", "grade": "g3", "name": "相似な図形（相似条件・証明・平行線と線分の比）", "exam_type": "必須", "explain": "ピラミッド型・砂時計型・角の二等分線の比を見抜き、相似の証明を自力で組み立てられる"}, {"id": "M-3-08", "term": "3-2", "grade": "g3", "name": "相似な図形の計量（面積比・体積比）", "exam_type": "応用", "explain": "相似比m:nから面積比m^2:n^2・体積比m^3:n^3を導き、高さが等しい三角形の面積比と使い分けられる"}, {"id": "M-3-09", "term": "3-3", "grade": "g3", "name": "円周角の定理と円にまつわる証明", "exam_type": "必須", "explain": "同じ弧に対する円周角・中心角・直径の円周角（90度）を見抜き、相似と組み合わせて長さを出せる"}, {"id": "M-3-10", "term": "3-3", "grade": "g3", "name": "三平方の定理（平面・空間図形への応用）", "exam_type": "選択", "explain": "特別な直角三角形を使いこなし、空間図形の対角線・高さ・最短距離（展開図）を求められる"}, {"id": "M-3-11", "term": "3-3", "grade": "g3", "name": "標本調査と入試横断テーマ（規則性・整数）", "exam_type": "応用", "explain": "母集団と標本の比から全体の数量を推定でき、規則性問題を文字式・関数で一般化できる"}];
-
-    // 全36単元の代表問題（学習範囲マップ準拠）
-    const QUESTIONS = [
-      // 小学算数（土台）
-      { id:'P-M-01-1', unitId:'P-M-01', quick:true, prompt:`計算しよう：${frac(3,4)} ＋ ${frac(1,6)} ＝ ？`, options:[{label:frac(11,12),val:'A',correct:true},{label:frac(4,10),val:'B',note:'分母同士を足している'},{label:frac(4,12),val:'C',note:'分子を倍にしていない'},{label:frac(5,6),val:'D',note:'通分ミス'}], advice:'分母をそろえ（通分）、分子も同じ倍率にして足します。' },
-      { id:'P-M-02-1', unitId:'P-M-02', quick:true, prompt:`計算しよう：${frac(5,6)} ÷ ${frac(2,3)} ＝ ？`, options:[{label:frac(5,4),val:'A',correct:true},{label:frac(10,18),val:'B',note:'そのままかけ算している'},{label:frac(4,5),val:'C',note:'わられる数を逆数にしている'},{label:frac(7,9),val:'D',note:'たし算と混同'}], advice:'÷の後ろ（右の数）を逆数にしてかけ算に変えます。' },
-      { id:'P-M-03-1', unitId:'P-M-03', quick:true, prompt:`定価 1,200円 の 30％引き の値段はいくら？`, options:[{label:'840円',val:'A',correct:true},{label:'360円',val:'B',note:'値引き額そのものを答えている'},{label:'1,170円',val:'C',note:'30円引きにしている'},{label:'1,560円',val:'D',note:'30％増しにしている'}], advice:'100％−30％＝70％（0.7倍）として計算します。' },
-      { id:'P-M-04-1', unitId:'P-M-04', quick:true, prompt:`「1時間15分」を「時間（分数）」に直すと？`, options:[{label:frac(5,4)+'時間',val:'A',correct:true},{label:'1.15時間',val:'B',note:'60進法を100進法として扱っている'},{label:frac(75,100)+'時間',val:'C',note:'1時間を100分としている'},{label:'75時間',val:'D',note:'単位が逆'}], advice:'分を時間に直すときは60で割ります。' },
-      { id:'P-M-05-1', unitId:'P-M-05', quick:true, prompt:`時速60kmで走る車が、30分走ったときに進む道のりは？`, options:[{label:'30 km',val:'A',correct:true},{label:'1,800 km',val:'B',note:'単位をそろえず計算'},{label:'2 km',val:'C',note:'かけ算とわり算の混同'},{label:'90 km',val:'D',note:'たし算している'}], advice:'「1時間で60km」なので、半分（30分）なら30kmです。' },
-      { id:'P-M-06-1', unitId:'P-M-06', quick:true, prompt:`比「2 : 3 ＝ 6 : x」が成り立つとき、x の値は？`, options:[{label:'9',val:'A',correct:true},{label:'7',val:'B',note:'たし算でそろえている'},{label:'4',val:'C',note:'逆向きに割っている'},{label:'12',val:'D',note:'2倍したまま'}], advice:'比は同じ数（倍率）をかける関係です。' },
-
-      // 中1・1学期
-      { id:'M-1-01-1', unitId:'M-1-01', quick:true, prompt:`計算しよう：(-7) − (-12) ＝ ？`, options:[{label:'+5',val:'A',correct:true},{label:'-19',val:'B',note:'符号処理ミス'},{label:'-5',val:'C',note:'引き算の方向ミス'},{label:'+19',val:'D',note:'両方プラスにして足している'}], advice:'−(−12) は ＋12 に変わります。' },
-      { id:'M-1-02-1', unitId:'M-1-02', quick:true, prompt:`計算しよう：-3² ＋ (-3)² ＝ ？`, options:[{label:'0',val:'A',correct:true},{label:'18',val:'B',note:'-3²を+9としている'},{label:'-18',val:'C',note:'(-3)²を-9としている'},{label:'12',val:'D',note:'3²を3×2としている'}], advice:'-3²＝-9、(-3)²＝+9 の違いを区別しましょう。' },
-      { id:'M-1-03-1', unitId:'M-1-03', quick:true, prompt:`a円の 20％引き の値段を文字式で表すと？`, options:[{label:'0.8a 円',val:'A',correct:true},{label:'0.2a 円',val:'B',note:'値引き額のみ'},{label:'a − 20 円',val:'C',note:'20円引きにしている'},{label:'1.2a 円',val:'D',note:'20％増し'}], advice:'20％引き＝残りは80％＝0.8倍です。' },
-      { id:'M-1-04-1', unitId:'M-1-04', quick:true, prompt:`計算しよう：${frac('x',2)} ＋ ${frac('x',3)} ＝ ？`, options:[{label:frac('5x',6),val:'A',correct:true},{label:'5x',val:'B',note:'式の計算なのに分母を払っている'},{label:frac('2x',5),val:'C',note:'分母同士を足している'},{label:frac('x',6),val:'D',note:'分子の足し算忘れ'}], advice:'＝がない計算式では通分して分母を残します。' },
-
-      // 中1・2学期
-      { id:'M-1-05-1', unitId:'M-1-05', quick:true, prompt:`方程式を解こう：${frac('x',2)} ＋ ${frac('x',3)} ＝ 5`, options:[{label:'x ＝ 6',val:'A',correct:true},{label:'x ＝ 1',val:'B',note:'右辺に6をかけ忘れ'},{label:'x ＝ 30',val:'C',note:'5で割り忘れ'},{label:frac(5,6),val:'D',note:'方程式と通分の混同'}], advice:'すべての項に最小公倍数（6）をかけて分母を払います。' },
-      { id:'M-1-06-1', unitId:'M-1-06', quick:false, prompt:`1個120円のりんごと1個80円のみかんを合わせて10個買い、代金が1,040円だった。りんごの個数をxとした方程式は？`, options:[{label:'120x＋80(10−x)＝1040',val:'A',correct:true},{label:'120x＋80x＝1040',val:'B',note:'個数が同じになっている'},{label:'120(10−x)＋80x＝1040',val:'C',note:'xの定義が逆'},{label:'120x＋80(x−10)＝1040',val:'D',note:'ひき算の向きが逆'}], advice:'みかんの個数は「合計−りんご（10−x）」で表します。' },
-      { id:'M-1-07-1', unitId:'M-1-07', quick:true, prompt:`yはxに比例し、x＝3のとき y＝12 である。yをxの式で表すと？`, options:[{label:'y ＝ 4x',val:'A',correct:true},{label:`y ＝ ${frac(1,4)}x`,val:'B',note:'a＝y÷xが逆'},{label:`y ＝ ${frac(36,'x')}`,val:'C',note:'反比例と混同'},{label:'y ＝ x ＋ 9',val:'D',note:'たし算の関係にしている'}], advice:'比例は y＝ax（a＝y÷x）の形に代入します。' },
-
-      // 中1・3学期
-      { id:'M-1-08-1', unitId:'M-1-08', quick:true, prompt:`半径 10cm、中心角 72° のおうぎ形の「弧の長さ」は？`, svg:SVG_SECTOR(10,72), options:[{label:'4π cm',val:'A',correct:true},{label:'20π cm',val:'B',note:'円周全体'},{label:'2π cm',val:'C',note:'半径×πで計算'},{label:'8π cm',val:'D',note:'割合の計算ミス'}], advice:'2πr × (中心角/360) ＝ 20π × 1/5 ＝ 4π cm です。' },
-      { id:'M-1-09-1', unitId:'M-1-09', quick:false, prompt:`底面の半径が3cm、高さが5cmの円柱の体積は？`, options:[{label:'45π cm³',val:'A',correct:true},{label:'15π cm³',val:'B',note:'円錐のように÷3している'},{label:'30π cm³',val:'C',note:'底面積を2πrにしている'},{label:'9π cm³',val:'D',note:'高さをかけ忘れ'}], advice:'柱体の体積＝底面積（πr²）×高さ です。' },
-      { id:'M-1-10-1', unitId:'M-1-10', quick:true, prompt:`全体40人中、ある階級の度数が10人のとき、相対度数は？`, options:[{label:'0.25',val:'A',correct:true},{label:'4',val:'B',note:'全体÷度数と逆'},{label:'25',val:'C',note:'％と小数の混同'},{label:'0.4',val:'D',note:'計算ミス'}], advice:'相対度数＝度数÷合計（小数で答える）です。' },
-
-      // 中2・1学期
-      { id:'M-2-01-1', unitId:'M-2-01', quick:true, prompt:`計算しよう：${frac('x-2',2)} − ${frac('x-4',3)} ＝ ？`, options:[{label:frac('x+2',6),val:'A',correct:true},{label:frac('x-14',6),val:'B',note:'分子全体の符号ミス'},{label:'x＋2',val:'C',note:'分母を払っている'},{label:frac('x-2',6),val:'D',note:'分配法則ミス'}], advice:'ひき算の分子にはカッコをつけ、通分して分母を残します。' },
-      { id:'M-2-02-1', unitId:'M-2-02', quick:false, prompt:`整数nを使って「連続する3つの整数」を表すとき、正しい組み合わせは？`, options:[{label:'n, n+1, n+2',val:'A',correct:true},{label:'n, n+2, n+4',val:'B',note:'1つおき（偶数/奇数）になっている'},{label:'2n, 2n+2, 2n+4',val:'C',note:'連続する偶数になっている'},{label:'n, 2n, 3n',val:'D',note:'倍数になっている'}], advice:'連続する整数は1ずつ増えるので n, n+1, n+2 とおきます。' },
-      { id:'M-2-03-1', unitId:'M-2-03', quick:true, prompt:`連立方程式「2x ＋ y ＝ 11」「x − y ＝ 1」の解は？`, options:[{label:'x＝4, y＝3',val:'A',correct:true},{label:'x＝3, y＝4',val:'B',note:'xとyが逆'},{label:'x＝5, y＝1',val:'C',note:'計算ミス'},{label:'x＝4, y＝-3',val:'D',note:'符号ミス'}], advice:'2式をたして y を消し、3x＝12 → x＝4 → y＝3 と求めます。' },
-
-      // 中2・2学期
-      { id:'M-2-04-1', unitId:'M-2-04', quick:true, prompt:`一次関数 y＝-2x＋3 で、xが1から4まで増加するときの変化の割合は？`, options:[{label:'-2',val:'A',correct:true},{label:'-6',val:'B',note:'yの増加量のみ'},{label:'3',val:'C',note:'切片と混同'},{label:'2',val:'D',note:'符号ミス'}], advice:'一次関数では変化の割合は常に傾き a（＝-2）と等しいです。' },
-      { id:'M-2-05-1', unitId:'M-2-05', quick:false, prompt:`2直線 y＝x＋2 と y＝-x＋6 の交点の座標は？`, options:[{label:'(2, 4)',val:'A',correct:true},{label:'(4, 2)',val:'B',note:'xとyが逆'},{label:'(2, 2)',val:'C',note:'代入ミス'},{label:'(1, 3)',val:'D',note:'計算ミス'}], advice:'グラフの交点は、2つの式を連立方程式で解いて求めます。' },
-      { id:'M-2-06-1', unitId:'M-2-06', quick:true, prompt:`図のように三角形の2つの内角が 48° と 67° のとき、外角 x の大きさは？`, svg:SVG_EXT_ANGLE(48,67), options:[{label:'115°',val:'A',correct:true},{label:'65°',val:'B',note:'内角を答えている'},{label:'132°',val:'C',note:'180−48としている'},{label:'113°',val:'D',note:'たし算ミス'}], advice:'1つの外角は隣り合わない2つの内角の和（48＋67＝115°）です。' },
-      { id:'M-2-07-1', unitId:'M-2-07', quick:true, prompt:`次のうち、三角形の合同条件として「正しいもの」は？`, options:[{label:'2組の辺とその間の角がそれぞれ等しい',val:'A',correct:true},{label:'3組の角がそれぞれ等しい',val:'B',note:'相似条件と混同'},{label:'2組の辺と1つの角がそれぞれ等しい',val:'C',note:'「その間の角」が抜けている'},{label:'1組の辺と1組の角がそれぞれ等しい',val:'D',note:'条件不足'}], advice:'合同条件の3つを正確に区別して覚えましょう。' },
-
-      // 中2・3学期
-      { id:'M-2-08-1', unitId:'M-2-08', quick:true, prompt:`平行四辺形 ABCD で ∠A＝68° のとき、隣り合う ∠B の大きさは？`, svg:SVG_PARALLELOGRAM(68), options:[{label:'112°',val:'A',correct:true},{label:'68°',val:'B',note:'対角と混同'},{label:'22°',val:'C',note:'90°−68°としている'},{label:'136°',val:'D',note:'2倍している'}], advice:'平行四辺形の隣り合う角の和は180°です。' },
-      { id:'M-2-09-1', unitId:'M-2-09', quick:true, prompt:`1枚のコインを2回投げるとき、1回は表、1回は裏が出る確率は？`, options:[{label:frac(1,2),val:'A',correct:true},{label:frac(1,3),val:'B',note:'表裏と裏表を1通りにしている'},{label:frac(1,4),val:'C',note:'1通り分のみ'},{label:frac(2,3),val:'D',note:'数え間違い'}], advice:'(表,裏)と(裏,表)の2通りあるため 2/4＝1/2 です。' },
-
-      // 中3・1学期
-      { id:'M-3-01-1', unitId:'M-3-01', quick:true, prompt:`因数分解しよう：x² − 7x ＋ 12 ＝ ？`, options:[{label:'(x−3)(x−4)',val:'A',correct:true},{label:'(x＋3)(x＋4)',val:'B',note:'符号ミス'},{label:'(x−2)(x−6)',val:'C',note:'和が-7にならない'},{label:'(x−3)(x＋4)',val:'D',note:'積が-12になる'}], advice:'かけて＋12、たして−7になる2数は −3 と −4 です。' },
-      { id:'M-3-02-1', unitId:'M-3-02', quick:false, prompt:`乗法公式を利用して 99² を計算しやすい形に直すのはどれ？`, options:[{label:'(100−1)²',val:'A',correct:true},{label:'(99+1)(99-1)',val:'B',note:'99²−1になる'},{label:'(100+1)²',val:'C',note:'101²になる'},{label:'100²−1²',val:'D',note:'展開の真ん中2abが抜けている'}], advice:'きりのいい数(100)との差(100−1)²で計算します。' },
-      { id:'M-3-03-1', unitId:'M-3-03', quick:true, prompt:`計算しよう：√12 ＋ √27 ＝ ？`, options:[{label:'5√3',val:'A',correct:true},{label:'√39',val:'B',note:'ルートの中身を直接足している'},{label:'6√3',val:'C',note:'a√b変形ミス'},{label:'√3',val:'D',note:'ひき算と混同'}], advice:'2√3 ＋ 3√3 ＝ 5√3 に直してまとめます。' },
-
-      // 中3・2学期
-      { id:'M-3-04-1', unitId:'M-3-04', quick:true, prompt:`二次方程式 x² − 5x − 6 ＝ 0 の解は？`, options:[{label:'x＝6, -1',val:'A',correct:true},{label:'x＝-6, 1',val:'B',note:'符号が逆'},{label:'x＝2, 3',val:'C',note:'符号ミス'},{label:'x＝-2, -3',val:'D',note:'因数分解ミス'}], advice:'(x−6)(x＋1)＝0 より x＝6, -1 です。' },
-      { id:'M-3-05-1', unitId:'M-3-05', quick:true, prompt:`関数 y＝2x² で x の変域が -2 ≦ x ≦ 3 のとき、y の変域は？`, options:[{label:'0 ≦ y ≦ 18',val:'A',correct:true},{label:'8 ≦ y ≦ 18',val:'B',note:'x=0をまたぐのを見落とし'},{label:'0 ≦ y ≦ 8',val:'C',note:'最大値ミス'},{label:'-8 ≦ y ≦ 18',val:'D',note:'2乗の符号ミス'}], advice:'x＝0をまたぐので、最小値は0になります。' },
-      { id:'M-3-06-1', unitId:'M-3-06', quick:false, prompt:`放物線 y＝x² 上にあり、x座標が 2 の点Pの座標は？`, options:[{label:'(2, 4)',val:'A',correct:true},{label:'(2, 2)',val:'B',note:'2乗忘れ'},{label:'(4, 2)',val:'C',note:'xとyが逆'},{label:'(2, -4)',val:'D',note:'符号ミス'}], advice:'x＝2を y＝x² に代入すると y＝4 です。' },
-      { id:'M-3-07-1', unitId:'M-3-07', quick:true, prompt:`次のうち、三角形の「相似条件」として正しいものは？`, options:[{label:'2組の角がそれぞれ等しい',val:'A',correct:true},{label:'3組の辺がそれぞれ等しい',val:'B',note:'合同条件（相似は比が等しい）'},{label:'1組の辺とその両端の角が等しい',val:'C',note:'合同条件'},{label:'2組の辺の長さがそれぞれ等しい',val:'D',note:'条件不足'}], advice:'最も頻出の相似条件は「2組の角がそれぞれ等しい」です。' },
-      { id:'M-3-08-1', unitId:'M-3-08', quick:true, prompt:`相似比が 2 : 3 である2つの立体の「体積の比」は？`, options:[{label:'8 : 27',val:'A',correct:true},{label:'4 : 9',val:'B',note:'面積比（2乗）を答えている'},{label:'2 : 3',val:'C',note:'長さの比のまま'},{label:'6 : 9',val:'D',note:'3倍している'}], advice:'面積比は2乗(4:9)、体積比は3乗(8:27)です。' },
-
-      // 中3・3学期
-      { id:'M-3-09-1', unitId:'M-3-09', quick:true, prompt:`図のように、同じ弧に対する中心角が 124° のとき、円周角 x の大きさは？`, svg:SVG_INSCRIBED(124), options:[{label:'62°',val:'A',correct:true},{label:'248°',val:'B',note:'2倍している'},{label:'56°',val:'C',note:'180−124している'},{label:'124°',val:'D',note:'中心角と同じにしている'}], advice:'円周角は中心角の半分（124°÷2＝62°）です。' },
-      { id:'M-3-10-1', unitId:'M-3-10', quick:true, prompt:`図の直角三角形で、斜辺 x の長さは？`, svg:SVG_RIGHT_TRI(5,12), options:[{label:'13 cm',val:'A',correct:true},{label:'17 cm',val:'B',note:'2乗せずに足している'},{label:'169 cm',val:'C',note:'√を取り忘れ'},{label:'√17 cm',val:'D',note:'2乗せずに√をつけている'}], advice:'5²＋12²＝25＋144＝169、よって x＝√169＝13 cm です。' },
-      { id:'M-3-11-1', unitId:'M-3-11', quick:true, prompt:`袋から40個取り出したら赤が8個あった。全体300個なら赤はおよそ何個？`, options:[{label:'60 個',val:'A',correct:true},{label:'48 個',val:'B',note:'計算ミス'},{label:'150 個',val:'C',note:'比の立て方ミス'},{label:'24 個',val:'D',note:'計算ミス'}], advice:'40 : 8 ＝ 300 : x より x＝60 個と推定します。' }
-    ];
-
-    const DEFAULT_REASON_OPTIONS = [
-      { id: 'formula', label: '📐 公式・ルールを思い出して計算した', isGuess: false },
-      { id: 'calc',    label: '🧮 途中式を書いて丁寧に計算した',   isGuess: false },
-      { id: 'fig',     label: '📊 図形やグラフの性質から判断した',   isGuess: false },
-      { id: 'meaning', label: '📖 問題文の意味・条件から考えた',     isGuess: false },
-      { id: 'guess',   label: '🎲 なんとなく・消去法・勘で選んだ',   isGuess: true }
-    ];
-
-    const UNIT_MAP = {}; UNITS.forEach(u => { UNIT_MAP[u.id] = u; });
-    const QUESTION_MAP = {}; QUESTIONS.forEach(q => { QUESTION_MAP[q.id] = q; });
-
+    let currentSubj = 'eng';
+    const STORAGE_KEY_REASON_MODE = 'plains_diag_ask_reason_v5_1';
+    let askReasonMode = false; // デフォルトはテンポの良い「🚀 サクサク解答（理由なし）」
     let selectedMode = 'speed';
     let selectedDeepAxis = 'unit';
-    let selectedSpeedTerm = '2-2';
-    let selectedDeepTerm = '2-2';
-    let selectedDeepUnit = 'M-1-01';
+    let selectedSpeedTerm = { eng: '2-2', math: '2-2' };
+    let selectedDeepTerm  = { eng: '2-2', math: '2-2' };
+    let selectedDeepUnit  = { eng: '',    math: '' };
+
     let currentQuestions = [];
     let currentIndex = 0;
     let answers = {};
+    let reorderSelection = [];
     let pendingChoice = null;
     let currentStudentName = '';
-    let currentSessionMeta = { mode: 'speed', label: '全範囲', axis: 'grade' };
+    let currentSessionMeta = { subj: 'eng', mode: 'speed', label: '全範囲', axis: 'grade' };
     let lastReport = null;
+
+    let historyFilter = 'all';
+    let selectedHistoryIndices = new Set();
 
     function shuffle(arr) {
       const a = [...arr];
@@ -369,115 +434,459 @@
       return a;
     }
 
+    function stripHtml(s) {
+      return String(s || '').replace(/<[^>]+>/g, '');
+    }
+
     function init() {
+      // Load English DB
+      if (window.PLAINS_ENG_TERMS && window.PLAINS_ENG_UNITS && window.PLAINS_ENG_QUESTIONS) {
+        DB.eng.loaded = true;
+        DB.eng.terms = window.PLAINS_ENG_TERMS;
+        DB.eng.units = window.PLAINS_ENG_UNITS;
+        DB.eng.questions = window.PLAINS_ENG_QUESTIONS;
+        DB.eng.units.forEach(u => { DB.eng.unitMap[u.id] = u; });
+        DB.eng.questions.forEach(q => { DB.eng.qMap[q.id] = q; });
+        selectedDeepUnit.eng = DB.eng.units[0]?.id || '';
+        if (!DB.eng.terms.some(t => t.id === selectedSpeedTerm.eng)) selectedSpeedTerm.eng = DB.eng.terms[DB.eng.terms.length - 1]?.id || '';
+      }
+      // Load Math DB
+      if (window.PLAINS_MATH_TERMS && window.PLAINS_MATH_UNITS && window.PLAINS_MATH_QUESTIONS) {
+        DB.math.loaded = true;
+        DB.math.terms = window.PLAINS_MATH_TERMS;
+        DB.math.units = window.PLAINS_MATH_UNITS;
+        DB.math.questions = window.PLAINS_MATH_QUESTIONS;
+        DB.math.units.forEach(u => { DB.math.unitMap[u.id] = u; });
+        DB.math.questions.forEach(q => { DB.math.qMap[q.id] = q; });
+        selectedDeepUnit.math = DB.math.units[0]?.id || '';
+        if (!DB.math.terms.some(t => t.id === selectedSpeedTerm.math)) selectedSpeedTerm.math = DB.math.terms[DB.math.terms.length - 1]?.id || '';
+      }
+
+      migrateLegacyHistoryOnce();
+
+      // Missing data warnings & pill updates
+      const missing = [];
+      const engPill = document.getElementById('engDataPill');
+      const mathPill = document.getElementById('mathDataPill');
+      if (!DB.eng.loaded) {
+        missing.push('<code>english_questions.js</code>（英語問題データ）');
+        engPill.textContent = '未検出';
+      } else {
+        engPill.textContent = `${DB.eng.units.length}単元`;
+      }
+      if (!DB.math.loaded) {
+        missing.push('<code>math_questions.js</code>（数学問題データ）');
+        mathPill.textContent = '未検出';
+      } else {
+        mathPill.textContent = `${DB.math.units.length}単元`;
+      }
+
+      if (missing.length > 0) {
+        const alertBox = document.getElementById('missingDataAlert');
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = `⚠️ 同じフォルダ内に ${missing.join(' と ')} が見つかりませんでした。読み込めている教科のみ診断できます。HTMLと同じフォルダに <code>.js</code> ファイルを置いて再読み込みしてください。`;
+      }
+
+      if (!DB.eng.loaded && DB.math.loaded) currentSubj = 'math';
+      try {
+        const savedRM = localStorage.getItem(STORAGE_KEY_REASON_MODE);
+        if (savedRM === '1') askReasonMode = true;
+      } catch (e) {}
+      setAskReasonMode(askReasonMode, true);
+      switchSubject(currentSubj);
+      updateHistoryBadge();
+    }
+
+    function migrateLegacyHistoryOnce() {
+      try {
+        const cur = localStorage.getItem(STORAGE_KEY_PORTAL);
+        if (cur) return;
+        const merged = [];
+        const oldEng = JSON.parse(localStorage.getItem(LEGACY_ENG_KEY) || '[]');
+        oldEng.forEach(r => merged.push({ ...r, subj: 'eng' }));
+        const oldMath = JSON.parse(localStorage.getItem(LEGACY_MATH_KEY) || '[]');
+        oldMath.forEach(r => merged.push({ ...r, subj: 'math' }));
+        if (merged.length > 0) {
+          localStorage.setItem(STORAGE_KEY_PORTAL, JSON.stringify(merged.slice(0, 80)));
+        }
+      } catch (e) {}
+    }
+
+    function switchSubject(subj) {
+      currentSubj = subj;
+      const cfg = SUBJECT_CONFIG[subj];
+      const isEng = subj === 'eng';
+
+      // Header & Tabs UI
+      document.getElementById('headerIcon').textContent = cfg.icon;
+      document.getElementById('headerIcon').className = `w-9 h-9 rounded-xl ${isEng ? 'bg-emerald-600' : 'bg-indigo-600'} text-white flex items-center justify-center font-bold text-lg shadow-xs shrink-0 transition-colors`;
+      document.getElementById('subjTabEng').className = isEng
+        ? 'py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-emerald-600 text-white shadow-xs'
+        : 'py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-slate-50 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700';
+      document.getElementById('subjTabMath').className = !isEng
+        ? 'py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-xs'
+        : 'py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700';
+
+      const badge = document.getElementById('subjectSubtitleBadge');
+      badge.textContent = `${cfg.name}診断モード`;
+      badge.className = isEng
+        ? 'inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full'
+        : 'inline-block text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full';
+
+      document.getElementById('subjectDescText').innerHTML = cfg.desc;
+      document.getElementById('mapBtnLabel').textContent = `📘 ${cfg.name}単元マップ`;
+      document.getElementById('startQuizBtn').className = `w-full py-3.5 ${isEng ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white font-bold text-base rounded-xl shadow-sm transition active:scale-[0.99]`;
+      document.getElementById('startQuizBtn').textContent = `${cfg.name}の診断テストをスタートする →`;
+
       renderSpeedTermCards();
       renderDeepUnitCards();
       renderDeepTermCards();
       updateDeepTermPreview();
       renderFoundationModalList();
-      updateHistoryBadge();
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '';
+      // Convert "2026/12/28" or "2026-12-28" -> "12/28"
+      const m = String(dateStr).match(/(\d{1,2})[\/\-](\d{1,2})$/);
+      return m ? `${Number(m[1])}/${Number(m[2])}` : String(dateStr);
+    }
+
+    function getUnitStatsFromHistory(subj) {
+      const hist = loadHistory().filter(r => (r.subj || 'eng') === subj);
+      const stats = {};
+      // Chronological order: oldest -> newest
+      [...hist].reverse().forEach(r => {
+        if (!Array.isArray(r.allItems)) return;
+        const byUnit = {};
+        r.allItems.forEach(it => {
+          const uid = it.unitId;
+          if (!uid) return;
+          if (!byUnit[uid]) byUnit[uid] = { ok: 0, total: 0, items: [] };
+          byUnit[uid].total++;
+          if (it.correct) byUnit[uid].ok++;
+          byUnit[uid].items.push(it);
+        });
+        const fullDate = r.date || '';
+        const shortDate = formatShortDate(fullDate);
+        Object.entries(byUnit).forEach(([uid, d]) => {
+          if (!stats[uid]) {
+            stats[uid] = {
+              latestOk: 0, latestTotal: 0, latestRate: 0, latestDate: '',
+              cumOk: 0, cumTotal: 0, cumRate: 0,
+              logs: [],
+              qLatestOk: {},
+              wrongIds: []
+            };
+          }
+          const st = stats[uid];
+          const sessionRate = d.total > 0 ? Math.round((d.ok / d.total) * 100) : 0;
+          st.latestOk = d.ok;
+          st.latestTotal = d.total;
+          st.latestRate = sessionRate;
+          st.latestDate = fullDate;
+
+          st.cumOk += d.ok;
+          st.cumTotal += d.total;
+          st.cumRate = st.cumTotal > 0 ? Math.round((st.cumOk / st.cumTotal) * 100) : 0;
+
+          st.logs.push({
+            date: fullDate,
+            shortDate: shortDate || '日付なし',
+            ok: d.ok,
+            total: d.total,
+            rate: sessionRate
+          });
+
+          d.items.forEach(it => {
+            if (it.id) st.qLatestOk[it.id] = Boolean(it.correct);
+          });
+          st.wrongIds = Object.keys(st.qLatestOk).filter(qid => !st.qLatestOk[qid]);
+        });
+      });
+      return stats;
     }
 
     function renderSpeedTermCards() {
+      const db = DB[currentSubj];
       const container = document.getElementById('speedTermCards');
-      const maxIdx = TERM_OPTIONS.findIndex(t => t.id === selectedSpeedTerm);
-      container.innerHTML = TERM_OPTIONS.map((t, idx) => {
-        const isSel = t.id === selectedSpeedTerm;
+      if (!db.loaded) {
+        container.innerHTML = `<div class="col-span-full text-xs text-rose-600 font-bold py-2">問題データファイルが読み込まれていません。</div>`;
+        document.getElementById('speedSelectedSummary').textContent = '未読込';
+        return;
+      }
+      const curTerm = selectedSpeedTerm[currentSubj];
+      const maxIdx = Math.max(0, db.terms.findIndex(t => t.id === curTerm));
+      const isEng = currentSubj === 'eng';
+      container.innerHTML = db.terms.map((t, idx) => {
+        const isSel = t.id === curTerm;
         const isInc = idx <= maxIdx;
-        const qCnt = QUESTIONS.filter(q => q.quick && TERM_OPTIONS.findIndex(x => x.id === UNIT_MAP[q.unitId]?.term) <= idx).length;
-        const cls = isSel ? 'bg-indigo-600 text-white border-indigo-700 ring-2 ring-indigo-200' : (isInc ? 'bg-indigo-50 text-indigo-900 border-indigo-300' : 'bg-white text-slate-600 border-slate-200');
-        return `<button type="button" onclick="selectedSpeedTerm='${t.id}';renderSpeedTermCards();" class="p-2.5 rounded-xl border text-left transition ${cls}">
+        const qCnt = db.questions.filter(q => q.quick && db.terms.findIndex(x => x.id === db.unitMap[q.unitId]?.term) <= idx).length;
+        const selCls = isEng ? 'bg-emerald-600 text-white border-emerald-700 ring-2 ring-emerald-200' : 'bg-indigo-600 text-white border-indigo-700 ring-2 ring-indigo-200';
+        const incCls = isEng ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : 'bg-indigo-50 text-indigo-900 border-indigo-300';
+        const cls = isSel ? selCls : (isInc ? incCls : 'bg-white text-slate-600 border-slate-200');
+        return `<button type="button" onclick="selectedSpeedTerm['${currentSubj}']='${t.id}';renderSpeedTermCards();" class="p-2.5 rounded-xl border text-left transition ${cls}">
           <div class="text-[11px] font-extrabold leading-tight">${t.label}</div>
-          <div class="text-[10px] mt-1 ${isSel ? 'text-indigo-100' : 'text-slate-400'} font-semibold">代表${qCnt}問</div>
+          <div class="text-[10px] mt-1 ${isSel ? 'text-white/80' : 'text-slate-400'} font-semibold">代表${qCnt}問</div>
         </button>`;
       }).join('');
-      const total = QUESTIONS.filter(q => q.quick && TERM_OPTIONS.findIndex(x => x.id === UNIT_MAP[q.unitId]?.term) <= maxIdx).length;
-      document.getElementById('speedSelectedSummary').textContent = `${TERM_OPTIONS[maxIdx]?.label || ''}まで（計${total}問）`;
+      const total = db.questions.filter(q => q.quick && db.terms.findIndex(x => x.id === db.unitMap[q.unitId]?.term) <= maxIdx).length;
+      document.getElementById('speedSelectedSummary').textContent = `${db.terms[maxIdx]?.label || ''}まで（計${total}問）`;
     }
 
     function renderDeepUnitCards() {
+      const db = DB[currentSubj];
       const container = document.getElementById('deepUnitCards');
-      container.innerHTML = UNITS.map(u => {
-        const isSel = u.id === selectedDeepUnit;
-        const tLabel = TERM_OPTIONS.find(t => t.id === u.term)?.label || u.term;
-        const qCnt = QUESTIONS.filter(q => q.unitId === u.id).length;
-        const cls = isSel ? 'bg-emerald-600 text-white border-emerald-700 ring-2 ring-emerald-200' : 'bg-white text-slate-800 border-emerald-200 hover:bg-emerald-50';
-        return `<button type="button" onclick="selectedDeepUnit='${u.id}';renderDeepUnitCards();" class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 ${cls}">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[10px] font-bold ${isSel ? 'text-emerald-100' : 'text-emerald-700'}">${u.id} / ${tLabel}</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isSel ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-700'}">${qCnt}問</span>
+      if (!db.loaded) { container.innerHTML = ''; return; }
+      const unitStats = getUnitStatsFromHistory(currentSubj);
+      const curUnit = selectedDeepUnit[currentSubj];
+      document.getElementById('deepAxisUnit').textContent = `📚 単元の箱から選ぶ（全${db.units.length}箱）`;
+
+      container.innerHTML = db.units.map(u => {
+        const isSel = u.id === curUnit;
+        const tLabel = db.terms.find(t => t.id === u.term)?.label || u.term;
+        const qCnt = db.questions.filter(q => q.unitId === u.id).length;
+        const st = unitStats[u.id];
+        let statsHtml = '';
+        if (st) {
+          const latColor = isSel
+            ? 'bg-white/25 text-white'
+            : (st.latestRate >= 80 ? 'bg-emerald-100 text-emerald-800' : (st.latestRate >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'));
+          const cumColor = isSel
+            ? 'bg-white/15 text-indigo-100'
+            : 'bg-slate-100 text-slate-700 border border-slate-200';
+          const recentLogs = st.logs.slice(-4).map(lg => `${lg.shortDate} ${lg.rate}%`).join(' → ');
+          statsHtml = `
+            <div class="mt-1 space-y-1">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${latColor}">前回 ${st.latestRate}% (${st.latestOk}/${st.latestTotal})</span>
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${cumColor}">累計 ${st.cumRate}% (${st.cumOk}/${st.cumTotal})</span>
+              </div>
+              <div class="text-[10px] leading-tight font-semibold ${isSel ? 'text-indigo-100' : 'text-slate-500'}">📅 ${recentLogs}</div>
+            </div>`;
+        }
+        const wrongBtn = (st && st.wrongIds.length > 0)
+          ? `<div class="mt-1 pt-1 border-t ${isSel ? 'border-white/20' : 'border-slate-100'} flex justify-end"><span onclick="startUnitWrongOnly('${currentSubj}', '${u.id}', event)" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md cursor-pointer ${isSel ? 'bg-amber-400 text-slate-900 hover:bg-amber-300' : 'bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100'}">🔁 ミスだけ(${st.wrongIds.length}問)</span></div>`
+          : '';
+        const cls = isSel ? 'bg-indigo-600 text-white border-indigo-700 ring-2 ring-indigo-200' : 'bg-white text-slate-800 border-indigo-200 hover:bg-indigo-50';
+        return `<button type="button" onclick="selectedDeepUnit['${currentSubj}']='${u.id}';renderDeepUnitCards();" class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 ${cls}">
+          <div class="flex items-center justify-between gap-1 flex-wrap">
+            <span class="text-[10px] font-bold ${isSel ? 'text-indigo-100' : 'text-indigo-600'}">${u.id} / ${tLabel}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isSel ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-700'}">${qCnt}問</span>
           </div>
           <div class="text-xs font-extrabold leading-snug">${u.name}</div>
+          ${statsHtml}
+          ${wrongBtn}
         </button>`;
       }).join('');
     }
 
     function renderDeepTermCards() {
+      const db = DB[currentSubj];
       const container = document.getElementById('deepTermCards');
-      container.innerHTML = TERM_OPTIONS.map(t => {
-        const isSel = t.id === selectedDeepTerm;
-        const qCnt = QUESTIONS.filter(q => UNIT_MAP[q.unitId]?.term === t.id).length;
-        const cls = isSel ? 'bg-emerald-600 text-white border-emerald-700 ring-2 ring-emerald-200' : 'bg-white text-slate-700 border-emerald-200 hover:bg-emerald-50';
-        return `<button type="button" onclick="selectedDeepTerm='${t.id}';renderDeepTermCards();updateDeepTermPreview();" class="p-2.5 rounded-xl border text-left transition ${cls}">
+      if (!db.loaded) { container.innerHTML = ''; return; }
+      const curTerm = selectedDeepTerm[currentSubj];
+      container.innerHTML = db.terms.map(t => {
+        const isSel = t.id === curTerm;
+        const qCnt = db.questions.filter(q => db.unitMap[q.unitId]?.term === t.id).length;
+        const cls = isSel ? 'bg-indigo-600 text-white border-indigo-700 ring-2 ring-indigo-200' : 'bg-white text-slate-700 border-indigo-200 hover:bg-indigo-50';
+        return `<button type="button" onclick="selectedDeepTerm['${currentSubj}']='${t.id}';renderDeepTermCards();updateDeepTermPreview();" class="p-2.5 rounded-xl border text-left transition ${cls}">
           <div class="text-[11px] font-extrabold leading-tight">${t.label}</div>
-          <div class="text-[10px] mt-1 ${isSel ? 'text-emerald-100' : 'text-slate-400'} font-semibold">全${qCnt}問</div>
+          <div class="text-[10px] mt-1 ${isSel ? 'text-indigo-100' : 'text-slate-400'} font-semibold">全${qCnt}問</div>
         </button>`;
       }).join('');
     }
 
     function updateDeepTermPreview() {
-      const units = UNITS.filter(u => u.term === selectedDeepTerm);
+      const db = DB[currentSubj];
+      if (!db.loaded) return;
+      const units = db.units.filter(u => u.term === selectedDeepTerm[currentSubj]);
       document.getElementById('deepTermUnitsPreview').textContent = '収録単元：' + units.map(u => `「${u.name}」`).join('・');
+    }
+
+    function setAskReasonMode(flag, silent = false) {
+      askReasonMode = Boolean(flag);
+      try { localStorage.setItem(STORAGE_KEY_REASON_MODE, askReasonMode ? '1' : '0'); } catch (e) {}
+      const offBtn = document.getElementById('reasonModeOffBtn');
+      const onBtn = document.getElementById('reasonModeOnBtn');
+      if (offBtn && onBtn) {
+        offBtn.className = !askReasonMode
+          ? 'text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 ring-2 ring-emerald-100 transition'
+          : 'text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-300 transition';
+        onBtn.className = askReasonMode
+          ? 'text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 ring-2 ring-indigo-100 transition'
+          : 'text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition';
+      }
+      const inQuizBtn = document.getElementById('inQuizReasonToggle');
+      if (inQuizBtn) {
+        if (askReasonMode) {
+          inQuizBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100 transition';
+          inQuizBtn.innerHTML = '<span>🧠 理由チェックON</span>';
+        } else {
+          inQuizBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition';
+          inQuizBtn.innerHTML = '<span>🚀 サクサク中</span>';
+        }
+      }
+      // もしテスト中に理由パネルが開いている状態でOFFに切り替えたら、そのまま確定して次へ進める
+      if (!askReasonMode && pendingChoice) {
+        answers[pendingChoice.qId] = {
+          ...pendingChoice,
+          reasonId: '',
+          reasonLabel: '',
+          isGuess: false,
+          dontKnow: false
+        };
+        pendingChoice = null;
+        document.getElementById('reasonStepPanel')?.classList.add('hidden');
+        goNext();
+      }
+      if (!silent) {
+        showToast(askReasonMode ? '🧠「根拠もチェック（理由を聞く）」に切り替えました' : '🚀「サクサク解答（即次へ）」に切り替えました');
+      }
     }
 
     function selectMode(mode) {
       selectedMode = mode;
       document.getElementById('panelSpeedConfig').classList.toggle('hidden', mode !== 'speed');
       document.getElementById('panelDeepConfig').classList.toggle('hidden', mode !== 'deep');
-      document.getElementById('modeBtnSpeed').className = mode === 'speed' ? 'text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 ring-2 ring-indigo-100 transition' : 'text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-indigo-300 transition';
-      document.getElementById('modeBtnDeep').className = mode === 'deep' ? 'text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 ring-2 ring-emerald-100 transition' : 'text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-300 transition';
+      document.getElementById('modeBtnSpeed').className = mode === 'speed' ? 'text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 ring-2 ring-emerald-100 transition' : 'text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-300 transition';
+      document.getElementById('modeBtnDeep').className = mode === 'deep' ? 'text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 ring-2 ring-indigo-100 transition' : 'text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-indigo-300 transition';
     }
 
     function selectDeepAxis(axis) {
       selectedDeepAxis = axis;
       document.getElementById('deepUnitPicker').classList.toggle('hidden', axis !== 'unit');
       document.getElementById('deepTermPicker').classList.toggle('hidden', axis !== 'term');
-      document.getElementById('deepAxisUnit').className = axis === 'unit' ? 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition' : 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 border border-emerald-200 transition';
-      document.getElementById('deepAxisTerm').className = axis === 'term' ? 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition' : 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 border border-emerald-200 transition';
+      document.getElementById('deepAxisUnit').className = axis === 'unit' ? 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white transition' : 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-indigo-700 border border-indigo-200 transition';
+      document.getElementById('deepAxisTerm').className = axis === 'term' ? 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white transition' : 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-indigo-700 border border-indigo-200 transition';
     }
 
     function renderFoundationModalList() {
-      document.getElementById('foundationList').innerHTML = UNITS.map(u => {
-        const tLabel = TERM_OPTIONS.find(t => t.id === u.term)?.label || u.term;
-        const cnt = QUESTIONS.filter(q => q.unitId === u.id).length;
-        return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-900"><span class="text-emerald-700 mr-1.5">${u.id}</span>${u.name}</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${tLabel}（${cnt}問）</span>
+      const db = DB[currentSubj];
+      const cfg = SUBJECT_CONFIG[currentSubj];
+      document.getElementById('foundationModalTitle').textContent = `📘 ${cfg.name} 全${db.units.length}単元マップ一覧`;
+      if (!db.loaded) {
+        document.getElementById('foundationList').innerHTML = `<div class="text-xs text-rose-600 font-bold p-4">${cfg.name}のデータファイルが読み込まれていません。</div>`;
+        return;
+      }
+      const unitStats = getUnitStatsFromHistory(currentSubj);
+      document.getElementById('foundationList').innerHTML = db.units.map(u => {
+        const tLabel = db.terms.find(t => t.id === u.term)?.label || u.term;
+        const cnt = db.questions.filter(q => q.unitId === u.id).length;
+        const st = unitStats[u.id];
+        const rateHtml = st
+          ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${st.latestRate >= 80 ? 'bg-emerald-100 text-emerald-800' : (st.latestRate >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800')}">前回 ${st.latestRate}% (${st.latestOk}/${st.latestTotal})</span>
+             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800">累計 ${st.cumRate}% (${st.cumOk}/${st.cumTotal})</span>`
+          : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">未実施</span>`;
+        const logLine = st
+          ? `<div class="text-[11px] font-bold text-indigo-900 bg-white border border-slate-200 rounded-lg px-2.5 py-1">📅 履歴：${st.logs.map(lg => `${lg.shortDate} ${lg.rate}%(${lg.ok}/${lg.total})`).join(' → ')}</div>`
+          : '';
+        const retryHtml = (st && st.wrongIds.length > 0)
+          ? `<button type="button" onclick="startUnitWrongOnly('${currentSubj}', '${u.id}', event)" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition">🔁 ミスだけ(${st.wrongIds.length}問)</button>`
+          : '';
+        return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-bold text-slate-900"><span class="text-indigo-600 mr-1.5">${u.id}</span>${u.name}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${rateHtml}
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">${tLabel}（${cnt}問）</span>
+            </div>
           </div>
-          <p class="text-[11px] text-slate-600">${u.explain}</p>
+          ${logLine}
+          <p class="text-[11px] text-slate-600">${u.explain || ''}</p>
+          ${retryHtml ? `<div class="flex justify-end pt-0.5">${retryHtml}</div>` : ''}
         </div>`;
       }).join('');
     }
-    function openFoundationModal() { document.getElementById('foundationModal').classList.remove('hidden'); }
 
+    function openFoundationModal() {
+      renderFoundationModalList();
+      document.getElementById('foundationModal').classList.remove('hidden');
+    }
+    function copyAllUnitsAnalyticsCode() {
+      const stuName = document.getElementById('studentNameInput').value.trim() || (loadHistory()[0]?.name) || '名前未入力';
+      const out = { v: 1, name: stuName, exportedAt: new Date().toLocaleDateString('ja-JP'), subjects: {} };
+      ['eng', 'math'].forEach(sk => {
+        if (!DB[sk].loaded) return;
+        const stMap = getUnitStatsFromHistory(sk);
+        out.subjects[sk] = Object.entries(stMap).map(([uid, st]) => ({
+          id: uid,
+          u: DB[sk].unitMap[uid]?.name || uid,
+          latestRate: st.latestRate,
+          cumOk: st.cumOk,
+          cumTotal: st.cumTotal,
+          cumRate: st.cumRate,
+          logs: st.logs.map(l => ({ d: l.date, ok: l.ok, tot: l.total, r: l.rate })),
+          wrongIds: st.wrongIds
+        }));
+      });
+      copyText(`PLAINS_UNIT_ANALYTICS:${JSON.stringify(out)}`, '全単元の累計・日付別分析データ（PLAINS_UNIT_ANALYTICS）をコピーしました！');
+    }
+
+    // ====== テスト開始・ミスだけ再挑戦 ======
     function startQuiz() {
+      const db = DB[currentSubj];
+      if (!db.loaded) { showToast('問題データファイルが見つかりません'); return; }
       currentStudentName = document.getElementById('studentNameInput').value.trim() || '名前未入力';
+
       if (selectedMode === 'speed') {
-        const maxIdx = TERM_OPTIONS.findIndex(t => t.id === selectedSpeedTerm);
-        currentQuestions = shuffle(QUESTIONS.filter(q => q.quick && TERM_OPTIONS.findIndex(x => x.id === UNIT_MAP[q.unitId]?.term) <= maxIdx));
-        currentSessionMeta = { mode: 'speed', target: selectedSpeedTerm, label: `${TERM_OPTIONS[maxIdx]?.label || ''}まで`, axis: 'grade' };
+        const curTerm = selectedSpeedTerm[currentSubj];
+        const maxIdx = db.terms.findIndex(t => t.id === curTerm);
+        currentQuestions = shuffle(db.questions.filter(q => q.quick && db.terms.findIndex(x => x.id === db.unitMap[q.unitId]?.term) <= maxIdx));
+        currentSessionMeta = { subj: currentSubj, mode: 'speed', target: curTerm, label: `${db.terms[maxIdx]?.label || ''}まで`, axis: 'grade' };
       } else if (selectedDeepAxis === 'term') {
-        currentQuestions = shuffle(QUESTIONS.filter(q => UNIT_MAP[q.unitId]?.term === selectedDeepTerm));
-        currentSessionMeta = { mode: 'deep', target: selectedDeepTerm, label: TERM_OPTIONS.find(t => t.id === selectedDeepTerm)?.label || selectedDeepTerm, axis: 'unit' };
+        const curTerm = selectedDeepTerm[currentSubj];
+        currentQuestions = shuffle(db.questions.filter(q => db.unitMap[q.unitId]?.term === curTerm));
+        currentSessionMeta = { subj: currentSubj, mode: 'deep', target: curTerm, label: db.terms.find(t => t.id === curTerm)?.label || curTerm, axis: 'unit' };
       } else {
-        const u = UNIT_MAP[selectedDeepUnit];
-        currentQuestions = shuffle(QUESTIONS.filter(q => q.unitId === selectedDeepUnit));
-        currentSessionMeta = { mode: 'deep', target: selectedDeepUnit, label: u ? u.name : selectedDeepUnit, axis: 'unit' };
+        const uid = selectedDeepUnit[currentSubj];
+        const u = db.unitMap[uid];
+        currentQuestions = shuffle(db.questions.filter(q => q.unitId === uid));
+        currentSessionMeta = { subj: currentSubj, mode: 'deep', target: uid, label: u ? u.name : uid, axis: 'unit' };
       }
-      if (currentQuestions.length === 0) { showToast('対象の問題がありません'); return; }
-      currentIndex = 0; answers = {};
-      currentQuestions.forEach(q => { delete q._shuffledOptions; });
+
+      if (currentQuestions.length === 0) { showToast('対象の問題が登録されていません'); return; }
+      launchQuizQuestions();
+    }
+
+    function startUnitWrongOnly(subj, unitId, ev) {
+      if (ev) ev.stopPropagation();
+      if (currentSubj !== subj) switchSubject(subj);
+      const db = DB[subj];
+      const stats = getUnitStatsFromHistory(subj);
+      const st = stats[unitId];
+      if (!st || !st.wrongIds || st.wrongIds.length === 0) {
+        showToast('この単元に間違えた問題の記録はありません');
+        return;
+      }
+      const targetQs = st.wrongIds.map(id => db.qMap[id]).filter(Boolean);
+      if (targetQs.length === 0) { showToast('対象の問題が見つかりません'); return; }
+      const u = db.unitMap[unitId];
+      currentStudentName = document.getElementById('studentNameInput').value.trim() || '名前未入力';
+      currentQuestions = shuffle(targetQs);
+      currentSessionMeta = { subj, mode: 'deep', target: unitId, label: `${u ? u.name : unitId}（間違いのみ復習）`, axis: 'unit' };
+      document.getElementById('foundationModal').classList.add('hidden');
+      launchQuizQuestions();
+    }
+
+    function retryWrongFromReport() {
+      if (!lastReport || !Array.isArray(lastReport.allItems)) return;
+      const subj = lastReport.subj || currentSubj;
+      if (currentSubj !== subj) switchSubject(subj);
+      const db = DB[subj];
+      const wrongIds = lastReport.allItems.filter(it => !it.correct).map(it => it.id);
+      const targetQs = wrongIds.map(id => db.qMap[id]).filter(Boolean);
+      if (targetQs.length === 0) { showToast('間違えた問題はありません！'); return; }
+      currentStudentName = lastReport.name || '名前未入力';
+      currentQuestions = shuffle(targetQs);
+      currentSessionMeta = { subj, mode: 'deep', target: 'retry', label: `${lastReport.meta?.label || '診断'}（間違いのみ）`, axis: 'unit' };
+      launchQuizQuestions();
+    }
+
+    function launchQuizQuestions() {
+      currentIndex = 0;
+      answers = {};
+      currentQuestions.forEach(q => { delete q._shuffledBank; delete q._shuffledOptions; });
       document.getElementById('viewStart').classList.add('hidden');
       document.getElementById('viewResult').classList.add('hidden');
       document.getElementById('viewQuiz').classList.remove('hidden');
@@ -485,52 +894,153 @@
     }
 
     function renderQuestion() {
+      const subj = currentSessionMeta.subj || currentSubj;
+      const cfg = SUBJECT_CONFIG[subj];
+      const db = DB[subj];
       const q = currentQuestions[currentIndex];
+      const u = db.unitMap[q.unitId] || {};
+
+      const sBadge = document.getElementById('quizSubjBadge');
+      sBadge.textContent = cfg.name;
+      sBadge.className = `px-2.5 py-0.5 rounded-full text-white font-extrabold ${subj === 'eng' ? 'bg-emerald-600' : 'bg-indigo-600'}`;
+
       document.getElementById('quizModeBadge').textContent = currentSessionMeta.mode === 'speed' ? '⚡スピード診断' : '🔍じっくり診断';
+      const domKey = q.domain || u.domain || '';
+      document.getElementById('quizDomainBadge').textContent = cfg.domainLabels[domKey] || cfg.name;
       document.getElementById('quizProgressText').textContent = `${currentIndex + 1} / ${currentQuestions.length} 問目`;
-      document.getElementById('quizProgressBar').style.width = `${Math.round(((currentIndex + 1) / currentQuestions.length) * 100)}%`;
-      document.getElementById('qPrompt').innerHTML = q.prompt;
+
+      const pBar = document.getElementById('quizProgressBar');
+      pBar.className = `h-full ${subj === 'eng' ? 'bg-emerald-600' : 'bg-indigo-600'} rounded-full transition-all duration-300`;
+      pBar.style.width = `${Math.round(((currentIndex + 1) / currentQuestions.length) * 100)}%`;
+
+      // 問題文（数学は分数HTMLを含むため innerHTML、英語はテキスト/HTML両対応）
+      if (subj === 'math') {
+        document.getElementById('qPrompt').innerHTML = q.prompt;
+      } else {
+        document.getElementById('qPrompt').textContent = q.prompt;
+      }
+
+      const pBox = document.getElementById('qPassageBox');
+      if (q.passage) { pBox.classList.remove('hidden'); pBox.textContent = q.passage; }
+      else { pBox.classList.add('hidden'); }
 
       const figEl = document.getElementById('qFigure');
       if (q.svg) { figEl.classList.remove('hidden'); figEl.innerHTML = q.svg; }
       else { figEl.classList.add('hidden'); figEl.innerHTML = ''; }
 
-      if (!q._shuffledOptions) q._shuffledOptions = shuffle(q.options);
-      const dispLabels = ['A', 'B', 'C', 'D'];
-      const selected = answers[q.id];
-      document.getElementById('qOptions').innerHTML = q._shuffledOptions.map((opt, idx) => {
-        const isSel = selected && selected.val === opt.val && !selected.dontKnow;
-        const cls = isSel ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200' : 'border-slate-200 bg-white hover:border-indigo-400';
-        return `<button onclick="selectOption('${q.id}', '${opt.val}')" class="w-full text-left p-4 rounded-xl border-2 font-bold text-base sm:text-lg transition flex items-center gap-3 ${cls}">
-          <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">${dispLabels[idx]}</span>
-          <span>${opt.label}</span>
-        </button>`;
+      // わからない理由ボタンを教科別に描画
+      document.getElementById('dontKnowButtonsGrid').innerHTML = cfg.dontKnows.map(txt => {
+        const clean = txt.replace(/^[^\s]+\s/, '');
+        return `<button type="button" onclick="markDontKnowWithReason('${clean}')" class="text-left px-3 py-2 text-xs font-bold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg transition">${txt}</button>`;
       }).join('');
+
+      const selected = answers[q.id];
+      const qOptEl = document.getElementById('qOptions');
+      const qReEl = document.getElementById('qReorderArea');
+
+      if (q.type === 'reorder') {
+        qOptEl.classList.add('hidden'); qReEl.classList.remove('hidden');
+        if (!q._shuffledBank) q._shuffledBank = [...q.words, ...(q.decoys || [])].map(w => (w === 'I' ? 'I' : w.toLowerCase())).sort(() => Math.random() - 0.5);
+        reorderSelection = (selected && Array.isArray(selected.reorderIdx)) ? [...selected.reorderIdx] : [];
+        renderReorderUI(q);
+      } else {
+        qOptEl.classList.remove('hidden'); qReEl.classList.add('hidden');
+        if (!q._shuffledOptions) q._shuffledOptions = shuffle(q.options);
+        const dispLabels = ['A', 'B', 'C', 'D'];
+        qOptEl.innerHTML = q._shuffledOptions.map((opt, idx) => {
+          const isSel = selected && selected.val === opt.val && !selected.dontKnow;
+          const cls = isSel ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200' : 'border-slate-200 bg-white hover:border-indigo-400';
+          return `<button onclick="selectOption('${q.id}', '${opt.val}')" class="w-full text-left p-4 rounded-xl border-2 font-bold text-sm sm:text-base transition flex items-center gap-3 ${cls}">
+            <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">${dispLabels[idx] || opt.val}</span><span>${opt.label}</span>
+          </button>`;
+        }).join('');
+      }
+
       document.getElementById('prevBtn').disabled = currentIndex === 0;
       document.getElementById('dontKnowPanel').classList.add('hidden');
       document.getElementById('reasonStepPanel').classList.add('hidden');
       pendingChoice = null;
     }
 
+    function renderReorderUI(q) {
+      const bank = q._shuffledBank || [];
+      document.getElementById('reorderAssembled').innerHTML = reorderSelection.length === 0
+        ? '<span class="text-xs text-slate-400 font-semibold">下の単語をタップして英文を組み立ててください</span>'
+        : reorderSelection.map((bIdx, pos) => `<button type="button" onclick="reorderSelection.splice(${pos},1);renderReorderUI(currentQuestions[currentIndex]);" class="px-3 py-1.5 bg-indigo-600 text-white text-sm font-bold rounded-lg">${bank[bIdx]}</button>`).join('');
+      document.getElementById('reorderBank').innerHTML = bank.map((w, bIdx) => {
+        const used = reorderSelection.includes(bIdx);
+        return `<button type="button" ${used ? 'disabled' : ''} onclick="if(!reorderSelection.includes(${bIdx})){reorderSelection.push(${bIdx});renderReorderUI(currentQuestions[currentIndex]);}" class="px-3.5 py-2 text-sm font-bold rounded-xl border-2 ${used ? 'bg-slate-100 text-slate-300 border-slate-200' : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-500'}">${w}</button>`;
+      }).join('');
+    }
+
+    function clearReorder() { reorderSelection = []; renderReorderUI(currentQuestions[currentIndex]); }
+
+    function submitReorder() {
+      const q = currentQuestions[currentIndex];
+      if (reorderSelection.length === 0) { showToast('単語をタップしてください'); return; }
+      const userStr = reorderSelection.map(bIdx => q._shuffledBank[bIdx]).join(' ').replace(/\s+/g, ' ').trim();
+      const isOk = userStr.toLowerCase() === q.correctAns.toLowerCase();
+      const pending = { qId: q.id, val: userStr, stuLabel: userStr, reorderIdx: [...reorderSelection], correct: isOk, note: isOk ? '' : '並べ替え語順ミス' };
+      if (!askReasonMode) {
+        answers[q.id] = { ...pending, reasonId: '', reasonLabel: '', isGuess: false, dontKnow: false };
+        goNext();
+        return;
+      }
+      openReasonStep(q, pending);
+    }
+
+    function selectOption(qId, val) {
+      const q = currentQuestions.find(item => item.id === qId);
+      const opt = q.options.find(o => o.val === val);
+      const pending = { qId, val, stuLabel: opt.label || String(val), correct: Boolean(opt.correct), note: opt.note || '' };
+      if (!askReasonMode) {
+        answers[qId] = { ...pending, reasonId: '', reasonLabel: '', isGuess: false, dontKnow: false };
+        goNext();
+        return;
+      }
+      document.querySelectorAll('#qOptions button').forEach(btn => {
+        const isThis = btn.getAttribute('onclick')?.includes(`'${val}'`);
+        btn.className = isThis
+          ? 'w-full text-left p-4 rounded-xl border-2 font-bold text-sm sm:text-base transition flex items-center gap-3 border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200'
+          : 'w-full text-left p-4 rounded-xl border-2 font-bold text-sm sm:text-base transition flex items-center gap-3 border-slate-200 bg-white opacity-70 hover:opacity-100 hover:border-indigo-400';
+      });
+      openReasonStep(q, pending);
+    }
+
     function openReasonStep(q, pending) {
       pendingChoice = pending;
-      const plain = pending.stuLabel.replace(/<[^>]+>/g, '');
-      document.getElementById('reasonSelectedOptBadge').textContent = plain.length > 20 ? plain.slice(0,20)+'…' : plain;
-      document.getElementById('reasonOptionsGrid').innerHTML = DEFAULT_REASON_OPTIONS.map((r, idx) => {
-        const cls = r.isGuess ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950' : 'bg-white hover:bg-indigo-100 border-indigo-200 text-slate-800';
+      const plain = stripHtml(pending.stuLabel);
+      document.getElementById('reasonSelectedOptBadge').textContent = plain.length > 24 ? plain.slice(0, 24) + '…' : plain;
+      const subj = currentSessionMeta.subj || currentSubj;
+      const opts = (Array.isArray(q.reasonOptions) && q.reasonOptions.length > 0)
+        ? q.reasonOptions
+        : SUBJECT_CONFIG[subj].reasons;
+
+      document.getElementById('reasonOptionsGrid').innerHTML = opts.map((r, idx) => {
+        const cls = r.isGuess
+          ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950'
+          : 'bg-white hover:bg-indigo-100 border-indigo-200 text-slate-800';
         return `<button type="button" onclick="confirmWithReason(${idx})" class="text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition shadow-xs active:scale-[0.99] ${cls}">${r.label}</button>`;
       }).join('');
+
       document.getElementById('reasonStepPanel').classList.remove('hidden');
       document.getElementById('dontKnowPanel').classList.add('hidden');
     }
 
     function confirmWithReason(rIdx) {
       if (!pendingChoice) return;
-      const chosen = DEFAULT_REASON_OPTIONS[rIdx] || { label: '理由未選択', isGuess: true };
+      const subj = currentSessionMeta.subj || currentSubj;
+      const q = currentQuestions.find(item => item.id === pendingChoice.qId);
+      const opts = (Array.isArray(q.reasonOptions) && q.reasonOptions.length > 0)
+        ? q.reasonOptions
+        : SUBJECT_CONFIG[subj].reasons;
+      const chosenReason = opts[rIdx] || { id: 'unknown', label: '理由未選択', isGuess: true };
+
       answers[pendingChoice.qId] = {
         ...pendingChoice,
-        reasonLabel: chosen.label,
-        isGuess: Boolean(chosen.isGuess),
+        reasonId: chosenReason.id || ('r' + rIdx),
+        reasonLabel: chosenReason.label,
+        isGuess: Boolean(chosenReason.isGuess),
         dontKnow: false
       };
       pendingChoice = null;
@@ -538,42 +1048,45 @@
       goNext();
     }
 
-    function cancelPendingSelection() { pendingChoice = null; document.getElementById('reasonStepPanel').classList.add('hidden'); }
-
-    function selectOption(qId, val) {
-      const q = currentQuestions.find(item => item.id === qId);
-      const opt = q.options.find(o => o.val === val);
-      openReasonStep(q, { qId, val, stuLabel: opt.label || String(val), correct: Boolean(opt.correct), note: opt.note || '' });
+    function cancelPendingSelection() {
+      pendingChoice = null;
+      document.getElementById('reasonStepPanel').classList.add('hidden');
     }
 
     function abortQuiz() { if (confirm('テストを途中でやめて戻りますか？')) restartToStart(); }
     function toggleDontKnowPanel() { document.getElementById('dontKnowPanel').classList.toggle('hidden'); }
+
     function markDontKnowWithReason(reason) {
       const q = currentQuestions[currentIndex];
-      answers[q.id] = { val: null, stuLabel: '未回答／わからない', correct: false, note: `【わからない】${reason}`, dontKnow: true, isGuess: false, reasonLabel: '' };
+      answers[q.id] = { val: null, stuLabel: '未回答／わからない', correct: false, note: `【わからない】${reason}`, dontKnow: true };
       goNext();
     }
+
     function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
     function goNext() { if (currentIndex < currentQuestions.length - 1) { currentIndex++; renderQuestion(); } else finishQuiz(); }
 
-    function buildReportFromAnswers(name, dateStr, meta, targetQs, ansMap) {
+    // ====== レポート集計 ======
+    function buildReportFromAnswers(subj, name, dateStr, meta, targetQs, ansMap) {
+      const cfg = SUBJECT_CONFIG[subj];
+      const db = DB[subj];
       const total = targetQs.length;
       const correctCount = targetQs.filter(q => ansMap[q.id]?.correct).length;
       let groupStats = []; let firstWeak = null;
+
       if (meta.mode === 'speed') {
-        const activeGrades = GRADE_ORDER.filter(g => targetQs.some(q => UNIT_MAP[q.unitId]?.grade === g));
+        const activeGrades = GRADE_ORDER.filter(g => targetQs.some(q => db.unitMap[q.unitId]?.grade === g));
         groupStats = activeGrades.map(g => {
-          const qs = targetQs.filter(q => UNIT_MAP[q.unitId]?.grade === g);
+          const qs = targetQs.filter(q => db.unitMap[q.unitId]?.grade === g);
           const ok = qs.filter(q => ansMap[q.id]?.correct).length;
           const rate = qs.length > 0 ? Math.round((ok / qs.length) * 100) : 0;
           const status = rate >= 80 ? 'ok' : (rate >= 50 ? 'warn' : 'ng');
-          if (!firstWeak && status !== 'ok') firstWeak = { label: GRADE_LABELS[g], ok, total: qs.length, rate };
-          return { label: GRADE_LABELS[g], ok, total: qs.length, rate, status };
+          if (!firstWeak && status !== 'ok') firstWeak = { label: cfg.gradeLabels[g], ok, total: qs.length, rate };
+          return { label: cfg.gradeLabels[g], ok, total: qs.length, rate, status };
         });
       } else {
         const unitIds = [...new Set(targetQs.map(q => q.unitId))];
         groupStats = unitIds.map(uid => {
-          const u = UNIT_MAP[uid];
+          const u = db.unitMap[uid];
           const qs = targetQs.filter(q => q.unitId === uid);
           const ok = qs.filter(q => ansMap[q.id]?.correct).length;
           const rate = qs.length > 0 ? Math.round((ok / qs.length) * 100) : 0;
@@ -583,151 +1096,413 @@
         });
       }
 
+      const domainKeys = Object.keys(cfg.domainLabels);
+      const domainStats = domainKeys.map(d => {
+        const qs = targetQs.filter(q => (q.domain || db.unitMap[q.unitId]?.domain) === d);
+        if (qs.length === 0) return null;
+        const ok = qs.filter(q => ansMap[q.id]?.correct).length;
+        return { domain: d, label: cfg.domainLabels[d], ok, total: qs.length, rate: Math.round((ok / qs.length) * 100) };
+      }).filter(Boolean);
+
       const allItems = targetQs.map(q => {
-        const u = UNIT_MAP[q.unitId];
+        const u = db.unitMap[q.unitId];
         const info = ansMap[q.id] || { correct: false, note: '未回答', stuLabel: '未回答／わからない' };
-        const correctOpt = q.options.find(o => o.correct);
+        const correctOpt = Array.isArray(q.options) ? q.options.find(o => o.correct) : null;
+        const ansRaw = q.displayAns || q.correctAns || (correctOpt ? correctOpt.label : '');
+        const stuRaw = info.stuLabel || (info.val ? String(info.val) : '未回答／わからない');
+        const memoText = info.correct ? '' : (info.note || '誤答');
+        const domKey = q.domain || u?.domain || '';
         return {
-          id: q.id, unitId: q.unitId, unitName: u ? u.name : q.unitId,
-          termLabel: TERM_OPTIONS.find(t => t.id === u?.term)?.label || '',
-          prompt: q.prompt.replace(/<[^>]+>/g, ''),
-          ans: correctOpt ? correctOpt.label.replace(/<[^>]+>/g, '') : '',
-          stu: (info.stuLabel || '未回答／わからない').replace(/<[^>]+>/g, ''),
+          id: q.id,
+          unitId: q.unitId,
+          unitName: u ? u.name : q.unitId,
+          termLabel: db.terms.find(t => t.id === u?.term)?.label || '',
+          domain: cfg.domainLabels[domKey] || cfg.name,
+          promptHtml: q.prompt || '',
+          prompt: stripHtml(q.prompt || ''),
+          ansHtml: ansRaw,
+          ans: stripHtml(ansRaw),
+          stuHtml: stuRaw,
+          stu: stripHtml(stuRaw),
           correct: Boolean(info.correct),
           isGuess: Boolean(info.isGuess),
           reasonLabel: info.reasonLabel || (info.dontKnow ? '【わからない】' : ''),
-          memo: info.correct ? (info.isGuess ? '勘・根拠あいまい' : '') : (info.note || '誤答'),
-          advice: q.advice || '', explain: u ? u.explain : ''
+          note: info.correct ? (info.isGuess ? '正解（根拠あいまい・勘）' : '正解') : (memoText || '誤答'),
+          memo: info.isGuess ? (memoText ? memoText + ' / ' : '') + '根拠：' + (info.reasonLabel || '勘') : memoText,
+          advice: q.advice || '',
+          explain: u ? u.explain : ''
         };
       });
 
       const unitOrder = [...new Set(targetQs.map(q => q.unitId))];
       const unitsSummary = unitOrder.map(uid => {
-        const u = UNIT_MAP[uid];
+        const u = db.unitMap[uid];
+        const uName = u ? u.name : uid;
         const qs = targetQs.filter(q => q.unitId === uid);
         const ok = qs.filter(q => ansMap[q.id]?.correct).length;
-        return { u: u ? u.name : uid, ok, total: qs.length, rate: qs.length > 0 ? Math.round((ok/qs.length)*100) : 0 };
+        const uRate = qs.length > 0 ? Math.round((ok / qs.length) * 100) : 0;
+        return { u: uName, ok, total: qs.length, rate: uRate };
       });
-      const top3 = [...unitsSummary].filter(x => x.rate < 100).sort((a,b) => a.rate - b.rate).slice(0,3).map(x => x.u);
 
-      return { id: 'math_v3_' + Date.now(), date: dateStr, name, meta, correctCount, total, rate: total > 0 ? Math.round((correctCount/total)*100) : 0, unitsSummary, top3, firstWeak, groupStats, allItems };
+      const top3 = [...unitsSummary]
+        .filter(x => x.rate < 100)
+        .sort((a, b) => a.rate - b.rate || (b.total - b.ok) - (a.total - a.ok))
+        .slice(0, 3)
+        .map(x => x.u);
+
+      const overallRate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      return {
+        id: `${subj}_v5_` + Date.now(),
+        subj,
+        date: dateStr,
+        name,
+        meta: { ...meta, subj },
+        correctCount,
+        total,
+        rate: overallRate,
+        unitsSummary,
+        top3,
+        firstWeak,
+        groupStats,
+        domainStats,
+        wrongItems: allItems.filter(it => !it.correct),
+        allItems
+      };
     }
 
     function finishQuiz() {
-      const report = buildReportFromAnswers(currentStudentName, new Date().toLocaleDateString('ja-JP'), currentSessionMeta, currentQuestions, answers);
+      const subj = currentSessionMeta.subj || currentSubj;
+      const report = buildReportFromAnswers(subj, currentStudentName, new Date().toLocaleDateString('ja-JP'), currentSessionMeta, currentQuestions, answers);
       lastReport = report;
-      const hist = loadHistory(); hist.unshift(report); saveHistory(hist.slice(0, 50));
+      const hist = loadHistory(); hist.unshift(report); saveHistory(hist.slice(0, 80));
       renderResult(report);
     }
 
     function renderResult(r) {
+      const subj = r.subj || r.meta?.subj || 'eng';
+      const cfg = SUBJECT_CONFIG[subj];
       document.getElementById('viewQuiz').classList.add('hidden');
       document.getElementById('viewResult').classList.remove('hidden');
-      document.getElementById('resultModePill').textContent = r.meta.mode === 'speed' ? '⚡スピード診断 完了' : `🔍じっくり診断（${r.meta.label}）完了`;
-      document.getElementById('resultTitle').textContent = `${r.name} さんの数学診断レポート`;
-      document.getElementById('resultSub').textContent = `診断日：${r.date} ｜ 対象：${r.meta.label}（全${r.total}問）`;
+
+      const pill = document.getElementById('resultModePill');
+      pill.textContent = `【${cfg.name}】` + (r.meta?.mode === 'speed' ? '⚡スピード診断 完了' : `🔍じっくり診断（${r.meta?.label || ''}）完了`);
+      pill.className = subj === 'eng'
+        ? 'text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full'
+        : 'text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full';
+
+      document.getElementById('resultTitle').textContent = `${r.name} さんの${cfg.name}診断レポート`;
+      document.getElementById('resultSub').textContent = `診断日：${r.date} ｜ 対象：${r.meta?.label || ''}（全${r.total}問）`;
       document.getElementById('resultScore').textContent = `${r.correctCount} / ${r.total}`;
+      document.getElementById('resultScore').className = `text-2xl font-extrabold ${subj === 'eng' ? 'text-emerald-700' : 'text-indigo-700'}`;
+
+      const rwBtn = document.getElementById('retryWrongBtn');
+      if (rwBtn) {
+        const wCnt = (r.allItems || []).filter(it => !it.correct).length;
+        rwBtn.classList.toggle('hidden', wCnt === 0);
+        rwBtn.textContent = `🔁 間違えた問題だけやり直す (${wCnt}問)`;
+      }
+
       const alertEl = document.getElementById('upstreamAlert');
       if (!r.firstWeak) {
         alertEl.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
-        alertEl.innerHTML = `<div class="text-sm font-extrabold">🎉 合格ライン（80%以上）クリア！</div><p class="text-xs mt-1">大きな抜けはありません。間違えた問題・勘で当たった問題だけ確認しましょう。</p>`;
+        alertEl.innerHTML = `<div class="text-sm font-extrabold">🎉 合格ライン（80%以上）クリア！</div><p class="text-xs mt-1">大きな抜けはありません。間違えた問題や勘で当たった問題だけ確認しましょう。</p>`;
       } else {
         alertEl.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-rose-50 border-rose-400 text-rose-950';
         alertEl.innerHTML = `<div class="text-xs font-bold text-rose-700">🎯 最優先で復習すべき範囲</div><div class="text-lg font-extrabold">「${r.firstWeak.label}」（${r.firstWeak.ok}/${r.firstWeak.total}問＝${r.firstWeak.rate}%）</div>`;
       }
+
+      const dList = r.domainStats || [];
+      document.getElementById('domainChartSection').classList.toggle('hidden', dList.length === 0);
+      document.getElementById('domainBarChart').className = `grid grid-cols-1 sm:grid-cols-${Math.min(Math.max(dList.length, 2), 4)} gap-3`;
+      document.getElementById('domainBarChart').innerHTML = dList.map(d => {
+        const cls = d.rate >= 80 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : (d.rate >= 50 ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-rose-50 border-rose-300 text-rose-900');
+        const bar = d.rate >= 80 ? 'bg-emerald-500' : (d.rate >= 50 ? 'bg-amber-400' : 'bg-rose-500');
+        return `<div class="border rounded-xl p-3.5 space-y-2 ${cls}"><div class="flex justify-between text-xs font-bold"><span>${d.label}</span><span>${d.ok}/${d.total}問 (${d.rate}%)</span></div><div class="w-full h-2.5 bg-white/70 rounded-full overflow-hidden"><div class="${bar} h-full rounded-full" style="width:${Math.max(d.rate,4)}%"></div></div></div>`;
+      }).join('');
+
       document.getElementById('groupBarChart').innerHTML = (r.groupStats || []).map(s => {
         const barColor = s.status === 'ok' ? 'bg-emerald-500' : (s.status === 'warn' ? 'bg-amber-400' : 'bg-rose-500');
         const badgeCls = s.status === 'ok' ? 'bg-emerald-100 text-emerald-800' : (s.status === 'warn' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
         const badgeText = s.status === 'ok' ? '◎ 定着' : (s.status === 'warn' ? '△ 要復習' : '× 優先');
         return `<div class="flex items-center gap-3"><div class="w-32 sm:w-44 shrink-0 text-xs font-bold text-slate-700 truncate">${s.label}</div><div class="flex-1 h-5 bg-slate-100 rounded-full overflow-hidden relative"><div class="${barColor} h-full rounded-full" style="width:${Math.max(s.rate,4)}%"></div><span class="absolute inset-0 flex items-center justify-end pr-2 text-[10px] font-extrabold ${s.rate>=85?'text-white':'text-slate-700'}">${s.ok}/${s.total}問 (${s.rate}%)</span></div><span class="w-16 text-center shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${badgeCls}">${badgeText}</span></div>`;
       }).join('');
+
       renderDetailBreakdown();
     }
 
     function renderDetailBreakdown() {
       const r = lastReport; if (!r) return;
       const hideCorrect = document.getElementById('hideCorrectCheckbox')?.checked ?? true;
-      const list = hideCorrect ? r.allItems.filter(it => !it.correct || it.isGuess) : r.allItems;
+      const list = hideCorrect ? (r.allItems || []).filter(it => !it.correct || it.isGuess) : (r.allItems || []);
       document.getElementById('detailBreakdown').innerHTML = list.length === 0
         ? '<div class="text-xs text-emerald-700 font-bold bg-emerald-50 p-3 rounded-xl">表示する項目はありません。</div>'
         : list.map(it => {
           const badge = (it.correct && it.isGuess)
             ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold shrink-0">△ 正解（勘・要確認）</span>'
             : it.correct
-            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">◎ 正解（根拠あり）</span>'
+            ? (it.reasonLabel ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">◎ 正解（根拠あり）</span>' : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">◎ 正解</span>')
             : (it.stu === '未回答／わからない'
               ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">？ わからない</span>'
               : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold shrink-0">× ミス</span>');
           return `<details open class="border ${it.correct?'border-emerald-200 bg-emerald-50/40':'border-rose-200 bg-rose-50/30'} rounded-xl overflow-hidden">
             <summary class="cursor-pointer p-3.5 flex items-center justify-between gap-2 list-none">
-              <div class="flex items-center gap-2 flex-wrap text-xs font-bold">${badge}<span>【${it.termLabel}】${it.unitName}</span><span class="text-slate-400 font-mono">${it.unitId}</span></div>
+              <div class="flex items-center gap-2 flex-wrap text-xs font-bold">
+                ${badge}
+                <span>【${it.termLabel}】${it.unitName}</span>
+                <span class="text-slate-400 font-mono">${it.id}</span>
+              </div>
               <span class="chev text-xs text-indigo-700 shrink-0">▼</span>
             </summary>
             <div class="p-3.5 border-t border-slate-200 bg-white text-xs space-y-2.5">
-              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold">${it.prompt}</div>
+              ${(it.promptHtml || it.prompt) ? `<div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-800 font-semibold leading-relaxed"><span class="text-[10px] font-extrabold text-slate-500 block mb-0.5">問題</span>${it.promptHtml || it.prompt}</div>` : ''}
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div class="rounded-lg p-2.5 border ${it.correct?'bg-emerald-50 border-emerald-200 text-emerald-900':'bg-rose-50 border-rose-200 text-rose-900'}"><span class="text-[10px] font-extrabold block opacity-80">生徒の解答</span><div class="font-bold text-sm">${it.stu}</div></div>
-                <div class="rounded-lg p-2.5 border bg-emerald-50 border-emerald-300 text-emerald-950"><span class="text-[10px] font-extrabold block opacity-80">正解</span><div class="font-bold text-sm">${it.ans}</div></div>
+                <div class="rounded-lg p-2.5 border ${it.correct?'bg-emerald-50 border-emerald-200 text-emerald-900':'bg-rose-50 border-rose-200 text-rose-900'}">
+                  <span class="text-[10px] font-extrabold block mb-0.5 opacity-80">生徒の解答</span>
+                  <div class="font-bold text-sm">${it.stuHtml || it.stu || '未回答／わからない'}</div>
+                </div>
+                <div class="rounded-lg p-2.5 border bg-emerald-50 border-emerald-300 text-emerald-950">
+                  <span class="text-[10px] font-extrabold block mb-0.5 opacity-80">正解</span>
+                  <div class="font-bold text-sm">${it.ansHtml || it.ans || '—'}</div>
+                </div>
               </div>
-              ${it.reasonLabel ? `<div class="rounded-lg p-2.5 ${it.isGuess?'bg-amber-50 border-amber-300 text-amber-950':'bg-indigo-50 border-indigo-200 text-indigo-950'} border font-semibold">🧠 選んだ理由：${it.reasonLabel}</div>` : ''}
-              ${!it.correct ? `<div class="rounded-lg p-2.5 bg-rose-50 border border-rose-200 text-rose-950 font-semibold">つまずき理由：${it.memo}</div>` : ''}
-              <div class="text-slate-700">💡 ${it.advice}</div>
+              ${it.reasonLabel ? `<div class="rounded-lg p-2.5 ${it.isGuess ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-indigo-50 border-indigo-200 text-indigo-950'} border font-semibold"><span class="text-[10px] font-extrabold mr-1.5">🧠 選んだ理由：</span>${it.reasonLabel}</div>` : ''}
+              ${!it.correct ? `<div class="rounded-lg p-2.5 bg-rose-50 border border-rose-200 text-rose-950 font-semibold"><span class="text-[10px] font-extrabold text-rose-800 mr-1.5">つまずき理由・メモ：</span>${it.memo || it.note}</div>` : ''}
+              <div class="text-slate-700 leading-relaxed">💡 ${it.advice}</div>
               <div class="text-emerald-900 bg-slate-50 border border-slate-200 p-2 rounded"><strong>✅ 合格基準：</strong>${it.explain}</div>
             </div>
           </details>`;
         }).join('');
     }
 
+    // ====== 結果出力・複数選択送信（最大5件）・コード読込 ======
+    function buildPayloadFromReport(r) {
+      const subj = r.subj || r.meta?.subj || 'eng';
+      const cfg = SUBJECT_CONFIG[subj];
+      return {
+        v: 4,
+        n: r.name || '名前未入力',
+        d: r.date || new Date().toLocaleDateString('ja-JP'),
+        s: cfg.name,
+        l: r.meta?.label || '全範囲',
+        score: r.correctCount ?? 0,
+        total: r.total ?? 0,
+        rate: r.rate ?? (r.total > 0 ? Math.round((r.correctCount / r.total) * 100) : 0),
+        units: (r.unitsSummary || []).map(u => ({ u: u.u, ok: u.ok, total: u.total, rate: u.rate })),
+        top3: Array.isArray(r.top3) ? r.top3.slice(0, 3) : [],
+        a: (r.allItems || []).map(it => ({
+          id: it.id, u: it.unitName, ok: it.correct ? 1 : 0,
+          q: it.prompt || '', ans: it.ans || '',
+          stu: it.stu || (it.correct ? (it.ans || '') : '未回答／わからない'),
+          reason: it.reasonLabel || '', guess: it.isGuess ? 1 : 0,
+          memo: it.correct ? (it.isGuess ? '勘・根拠あいまい' : '') : (it.memo || it.note || '')
+        }))
+      };
+    }
+
     function copyShareCode() {
       if (!lastReport) return;
-      const payload = {
-        v: 4, n: lastReport.name, d: lastReport.date, s: '数学', l: lastReport.meta?.label || '全範囲',
-        score: lastReport.correctCount, total: lastReport.total, rate: lastReport.rate,
-        units: lastReport.unitsSummary, top3: lastReport.top3,
-        a: lastReport.allItems.map(it => ({ id: it.id, u: it.unitName, ok: it.correct?1:0, q: it.prompt, ans: it.ans, stu: it.stu, reason: it.reasonLabel, guess: it.isGuess?1:0, memo: it.memo }))
-      };
-      copyText(`PLAINS_MATH_DIAG:${JSON.stringify(payload)}`, '数学診断結果（v4形式）をコピーしました！');
+      const subj = lastReport.subj || lastReport.meta?.subj || 'eng';
+      const prefix = SUBJECT_CONFIG[subj].prefix;
+      const payload = buildPayloadFromReport(lastReport);
+      copyText(`${prefix}:${JSON.stringify(payload)}`, `${SUBJECT_CONFIG[subj].name}の診断結果（v4形式）をコピーしました！`);
     }
 
     function copyCrmReport() {
       if (!lastReport) return;
-      copyText(`【数学診断】${lastReport.name}（${lastReport.date}）${lastReport.meta.label}：${lastReport.correctCount}/${lastReport.total}問（${lastReport.rate}%）`, '講師用テキストをコピーしました');
+      const subj = lastReport.subj || lastReport.meta?.subj || 'eng';
+      const sName = SUBJECT_CONFIG[subj].name;
+      copyText(`【${sName}診断】${lastReport.name}（${lastReport.date}）${lastReport.meta?.label || ''}：${lastReport.correctCount}/${lastReport.total}問（${lastReport.rate || 0}%）`, '講師用テキストをコピーしました');
     }
 
-    function openImportModal() { document.getElementById('importCodeInput').value = ''; document.getElementById('importModal').classList.remove('hidden'); }
+    function openImportModal() {
+      document.getElementById('importCodeInput').value = '';
+      document.getElementById('importModal').classList.remove('hidden');
+    }
+
+    function importSinglePayload(subj, parsed) {
+      const db = DB[subj];
+      if (!db.loaded) { alert(`${SUBJECT_CONFIG[subj].name}の問題データファイルが読み込まれていません。`); return null; }
+      const ansMap = {}; const ids = [];
+      (parsed.a || []).forEach(item => {
+        if (Array.isArray(item)) {
+          ansMap[item[0]] = { correct: item[1]===1, note: item[2]||'', stuLabel: item[1]===1 ? '' : '未回答／わからない' };
+          ids.push(item[0]);
+        } else if (item && item.id) {
+          ansMap[item.id] = { correct: item.ok===1, note: item.memo||'', stuLabel: item.stu||'未回答／わからない', reasonLabel: item.reason||'', isGuess: item.guess===1 };
+          ids.push(item.id);
+        }
+      });
+      const targetQs = ids.map(id => db.qMap[id]).filter(Boolean);
+      return buildReportFromAnswers(subj, parsed.n||'生徒', parsed.d||'', { subj, mode: parsed.m||'deep', target: parsed.t||'import', label: parsed.l||'復元' }, targetQs, ansMap);
+    }
+
     function importDiagCode() {
       const raw = document.getElementById('importCodeInput').value.trim();
-      const idx = raw.indexOf('PLAINS_MATH_DIAG:');
-      if (idx === -1) { alert('コードが見つかりません'); return; }
+      if (!raw) return;
       try {
-        const parsed = JSON.parse(raw.slice(idx + 17).trim());
-        const ansMap = {}; const ids = [];
-        (parsed.a || []).forEach(it => {
-          ansMap[it.id] = { correct: it.ok===1, note: it.memo||'', stuLabel: it.stu||'未回答／わからない', reasonLabel: it.reason||'', isGuess: it.guess===1 };
-          ids.push(it.id);
-        });
-        const targetQs = ids.map(id => QUESTION_MAP[id]).filter(Boolean);
-        const report = buildReportFromAnswers(parsed.n||'生徒', parsed.d||'', { mode: 'deep', target: 'import', label: parsed.l||'復元' }, targetQs, ansMap);
-        lastReport = report; const hist = loadHistory(); hist.unshift(report); saveHistory(hist.slice(0,50));
+        // Batch code support
+        if (raw.includes('_DIAG_BATCH:')) {
+          const idx = raw.indexOf('_DIAG_BATCH:') + 12;
+          const batch = JSON.parse(raw.slice(idx).trim());
+          const items = Array.isArray(batch.items) ? batch.items : [];
+          let latest = null;
+          const hist = loadHistory();
+          items.forEach(p => {
+            const subj = (p.s === '数学') ? 'math' : 'eng';
+            const rep = importSinglePayload(subj, p);
+            if (rep) { hist.unshift(rep); latest = rep; }
+          });
+          saveHistory(hist.slice(0, 80));
+          if (latest) {
+            lastReport = latest;
+            document.getElementById('importModal').classList.add('hidden');
+            document.getElementById('viewStart').classList.add('hidden');
+            document.getElementById('viewQuiz').classList.add('hidden');
+            renderResult(latest);
+            showToast(`${items.length}件の結果を読み込みました！`);
+          }
+          return;
+        }
+
+        let subj = 'eng';
+        let jsonPart = '';
+        if (raw.includes('PLAINS_MATH_DIAG:')) {
+          subj = 'math';
+          jsonPart = raw.slice(raw.indexOf('PLAINS_MATH_DIAG:') + 17).trim();
+        } else if (raw.includes('PLAINS_ENG_DIAG:')) {
+          subj = 'eng';
+          jsonPart = raw.slice(raw.indexOf('PLAINS_ENG_DIAG:') + 16).trim();
+        } else {
+          const parsedGuess = JSON.parse(raw);
+          subj = parsedGuess.s === '数学' ? 'math' : 'eng';
+          jsonPart = raw;
+        }
+        const parsed = JSON.parse(jsonPart);
+        const report = importSinglePayload(subj, parsed);
+        if (!report) return;
+        lastReport = report;
+        const hist = loadHistory(); hist.unshift(report); saveHistory(hist.slice(0, 80));
         document.getElementById('importModal').classList.add('hidden');
         document.getElementById('viewStart').classList.add('hidden');
         document.getElementById('viewQuiz').classList.add('hidden');
         renderResult(report);
-      } catch (e) { alert('読み込みに失敗しました'); }
+      } catch (e) {
+        alert('コードの読み込みに失敗しました。形式を確認してください。');
+      }
+    }
+
+    // ====== 履歴モーダル（英・数フィルター＋最大5件選択送信） ======
+    function setHistoryFilter(f) {
+      historyFilter = f;
+      ['all', 'eng', 'math'].forEach(k => {
+        const btn = document.getElementById('histFilter' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (btn) btn.className = (k === f)
+          ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-slate-900'
+          : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white';
+      });
+      openHistoryModal(true);
+    }
+
+    function updateHistorySelectionBtns() {
+      const cnt = selectedHistoryIndices.size;
+      const bCopy = document.getElementById('btnCopySelectedHist');
+      const bDl = document.getElementById('btnDownloadSelectedHist');
+      if (bCopy) {
+        bCopy.disabled = cnt === 0;
+        bCopy.textContent = `📤 選択した履歴をコピー (${cnt}/${MAX_EXPORT_HISTORY})`;
+      }
+      if (bDl) bDl.disabled = cnt === 0;
+    }
+
+    function toggleHistorySelect(idx, checked) {
+      if (checked) {
+        if (selectedHistoryIndices.size >= MAX_EXPORT_HISTORY) {
+          showToast(`一度に選択できるのは最大 ${MAX_EXPORT_HISTORY} 件までです`);
+          openHistoryModal(true);
+          return;
+        }
+        selectedHistoryIndices.add(idx);
+      } else {
+        selectedHistoryIndices.delete(idx);
+      }
+      updateHistorySelectionBtns();
+    }
+
+    function getSelectedBatchString() {
+      const list = loadHistory();
+      const chosen = [...selectedHistoryIndices].sort((a,b) => a - b).map(i => list[i]).filter(Boolean);
+      const payloads = chosen.map(buildPayloadFromReport);
+      if (payloads.length === 1) {
+        const subj = chosen[0].subj || chosen[0].meta?.subj || 'eng';
+        return `${SUBJECT_CONFIG[subj].prefix}:${JSON.stringify(payloads[0])}`;
+      }
+      return `PLAINS_DIAG_BATCH:${JSON.stringify({ v: 4, count: payloads.length, items: payloads })}`;
+    }
+
+    function copySelectedHistoryJson() {
+      if (selectedHistoryIndices.size === 0) return;
+      copyText(getSelectedBatchString(), `選択した ${selectedHistoryIndices.size} 件の結果をコピーしました！`);
+    }
+
+    function downloadSelectedHistoryJson() {
+      if (selectedHistoryIndices.size === 0) return;
+      const list = loadHistory();
+      const chosen = [...selectedHistoryIndices].sort((a,b) => a - b).map(i => list[i]).filter(Boolean);
+      const payloads = chosen.map(buildPayloadFromReport);
+      const blob = new Blob([JSON.stringify(payloads.length === 1 ? payloads[0] : { v: 4, count: payloads.length, items: payloads }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `plains_diag_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`選択した ${payloads.length} 件をJSONファイルで保存しました`);
+    }
+
+    function openHistoryModal(keepSelection = false) {
+      if (!keepSelection) selectedHistoryIndices.clear();
+      const list = loadHistory();
+      const indexed = list.map((r, idx) => ({ r, idx })).filter(x => historyFilter === 'all' || (x.r.subj || 'eng') === historyFilter);
+
+      document.getElementById('historyList').innerHTML = indexed.length === 0
+        ? '<div class="text-center py-6 text-xs text-slate-400">該当する履歴はありません</div>'
+        : `<div class="text-[11px] font-bold text-slate-500 mb-1">先生に送る履歴にチェックを入れてください（最大 ${MAX_EXPORT_HISTORY} 件まで）</div>` + indexed.map(({ r, idx }) => {
+          const subj = r.subj || r.meta?.subj || 'eng';
+          const sBadge = subj === 'math'
+            ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold shrink-0">数学</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">英語</span>';
+          const pct = r.total > 0 ? Math.round((r.correctCount / r.total) * 100) : 0;
+          const label = r.meta?.label ? `｜${r.meta.label}` : '';
+          return `<div class="border rounded-xl p-3 flex justify-between items-center gap-2 text-xs hover:bg-slate-50">
+            <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" ${selectedHistoryIndices.has(idx) ? 'checked' : ''} onchange="toggleHistorySelect(${idx}, this.checked)" class="w-4 h-4 accent-emerald-600 rounded shrink-0">
+              ${sBadge}
+              <span class="font-bold truncate">${r.name} (${r.date}) ${r.correctCount}/${r.total} (${pct}%)${label}</span>
+            </label>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="lastReport=loadHistory()[${idx}];document.getElementById('historyModal').classList.add('hidden');document.getElementById('viewStart').classList.add('hidden');renderResult(lastReport);" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-bold rounded">開く</button>
+              <button onclick="const l=loadHistory();l.splice(${idx},1);saveHistory(l);selectedHistoryIndices.clear();openHistoryModal();renderDeepUnitCards();" class="px-2 py-1 bg-rose-50 text-rose-600 font-bold rounded">削除</button>
+            </div>
+          </div>`;
+        }).join('');
+      updateHistorySelectionBtns();
+      document.getElementById('historyModal').classList.remove('hidden');
     }
 
     function copyText(text, msg) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast(msg); }
-    function loadHistory() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]'); } catch (e) { return []; } }
-    function saveHistory(list) { try { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list)); } catch (e) {} updateHistoryBadge(); }
+    function loadHistory() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PORTAL) || '[]'); } catch (e) { return []; } }
+    function saveHistory(list) { try { localStorage.setItem(STORAGE_KEY_PORTAL, JSON.stringify(list)); } catch (e) {} updateHistoryBadge(); }
     function updateHistoryBadge() { document.getElementById('historyCountBadge').textContent = String(loadHistory().length); }
-    function restartToStart() { document.getElementById('viewResult').classList.add('hidden'); document.getElementById('viewQuiz').classList.add('hidden'); document.getElementById('viewStart').classList.remove('hidden'); }
-    function openHistoryModal() {
-      const list = loadHistory();
-      document.getElementById('historyList').innerHTML = list.length === 0 ? '<div class="text-center py-6 text-xs text-slate-400">履歴なし</div>' : list.map((r,i) => `<div class="border rounded-xl p-3 flex justify-between items-center text-xs"><span class="font-bold">${r.name} (${r.date}) ${r.correctCount}/${r.total}</span><div class="flex gap-1.5"><button onclick="lastReport=loadHistory()[${i}];document.getElementById('historyModal').classList.add('hidden');document.getElementById('viewStart').classList.add('hidden');renderResult(lastReport);" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-bold rounded">開く</button><button onclick="const l=loadHistory();l.splice(${i},1);saveHistory(l);openHistoryModal();" class="px-2 py-1 bg-rose-50 text-rose-600 font-bold rounded">削除</button></div></div>`).join('');
-      document.getElementById('historyModal').classList.remove('hidden');
+    function restartToStart() {
+      document.getElementById('viewResult').classList.add('hidden');
+      document.getElementById('viewQuiz').classList.add('hidden');
+      document.getElementById('viewStart').classList.remove('hidden');
+      renderDeepUnitCards();
+      renderFoundationModalList();
     }
-    function clearHistory() { if (confirm('すべて消去しますか？')) { saveHistory([]); openHistoryModal(); } }
+    function clearHistory() { if (confirm('保存されている履歴をすべて消去しますか？')) { saveHistory([]); selectedHistoryIndices.clear(); openHistoryModal(); renderDeepUnitCards(); } }
     function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2400); }
+
     window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
